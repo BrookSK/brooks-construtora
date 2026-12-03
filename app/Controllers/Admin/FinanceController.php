@@ -146,7 +146,7 @@ class FinanceController extends Controller
     {
         try {
             $rows = Database::fetchAll(
-                "SELECT schedule_id, DATE_FORMAT(forecast_override,'%Y-%m-%d') AS forecast_override, note
+                "SELECT schedule_id, DATE_FORMAT(forecast_override,'%Y-%m-%d') AS forecast_override, note, COALESCE(updated_at, created_at) AS created_at
                  FROM finance_lancamento_overrides WHERE company=?",
                 [$company]
             );
@@ -163,6 +163,9 @@ class FinanceController extends Controller
                 $sid = (string) ($x['id'] ?? '');
                 if (isset($overIdx[$sid])) {
                     $ov = $overIdx[$sid];
+                    // Guarda a previsão original do Nibo antes de aplicar a data interna (o Nibo não é alterado)
+                    $x['forecast_nibo'] = $x['forecast_date'] ?? null;
+                    $x['forecast_override_at'] = $ov['created_at'] ?? null;
                     $x['forecast_override'] = $ov['forecast_override'];
                     $x['forecast_override_note'] = $ov['note'] ?? null;
                     // Substitui forecast_date para cálculos/filtros na UI
@@ -725,7 +728,10 @@ class FinanceController extends Controller
                 "SELECT DATE_FORMAT(forecast_override,'%Y-%m-%d') AS f FROM finance_lancamento_overrides WHERE company=? AND schedule_id=?",
                 [$company, $scheduleId]
             );
-            $fromDate = $prev ? $prev['f'] : null;
+            // Previsão anterior: a interna (se havia) ou a data que a tela mostrava (previsão do Nibo)
+            $fromCli = trim((string) $this->input('from_date', ''));
+            $fromDate = $prev ? $prev['f'] : (preg_match('/^\d{4}-\d{2}-\d{2}$/', $fromCli) ? $fromCli : null);
+            $niboCli = trim((string) $this->input('nibo_date', ''));
 
             if ($rawDate === '') {
                 // Remove o override
@@ -739,6 +745,14 @@ class FinanceController extends Controller
                      VALUES (?,?,?,?,?)
                      ON DUPLICATE KEY UPDATE forecast_override=VALUES(forecast_override), note=VALUES(note), created_by=VALUES(created_by)",
                     [$company, $scheduleId, $rawDate, $note ?: null, $userId]
+                );
+            }
+            // Remoção do ajuste também fica no histórico (volta à previsão do Nibo)
+            if ($rawDate === '' && $prev && preg_match('/^\d{4}-\d{2}-\d{2}$/', $niboCli)) {
+                Database::query(
+                    "INSERT INTO finance_postponement_log (company, schedule_id, from_date, to_date, origem, note, created_by, created_by_name)
+                     VALUES (?,?,?,?,'manual',?,?,?)",
+                    [$company, $scheduleId, $fromDate, $niboCli, trim('Ajuste removido: voltou à previsão do Nibo. ' . $note), $userId, $userName]
                 );
             }
             // Grava no log de postergação

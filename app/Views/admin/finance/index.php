@@ -255,9 +255,9 @@
                     <table class="table table-sm table-hover mb-0 align-middle">
                         <thead class="table-light" style="position:sticky;top:0;">
                             <tr class="text-uppercase text-muted" style="font-size:.68rem; letter-spacing:.3px;">
-                                <th class="text-nowrap">Vencimento</th>
-                                <th class="text-nowrap">Previsto inicial</th>
-                                <th class="text-nowrap">Previsão atual</th>
+                                <th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th>
+                                <th class="text-nowrap" title="Primeira previsão de pagamento registrada">Previsão inicial</th>
+                                <th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th>
                                 <th class="text-nowrap">Dias venc.</th>
                                 <th>Quem</th><th>Descrição</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Aprovação</th>
                             </tr>
@@ -277,9 +277,9 @@
                         <div class="table-responsive" style="max-height:420px;">
                             <table class="table table-sm table-hover mb-0 align-middle">
                                 <thead class="table-light" style="position:sticky;top:0;">
-                                    <tr><th>Quando</th><th>Quem</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Situação</th></tr>
+                                    <tr><th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th><th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th><th>Quem</th><th>Obra / Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Situação</th><th>Aprovação</th></tr>
                                 </thead>
-                                <tbody id="payList"><tr><td colspan="6" class="text-center text-muted py-3">—</td></tr></tbody>
+                                <tbody id="payList"><tr><td colspan="8" class="text-center text-muted py-3">—</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -293,9 +293,9 @@
                         <div class="table-responsive" style="max-height:420px;">
                             <table class="table table-sm table-hover mb-0 align-middle">
                                 <thead class="table-light" style="position:sticky;top:0;">
-                                    <tr><th>Quando</th><th>Quem</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Situação</th></tr>
+                                    <tr><th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th><th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th><th>Quem</th><th>Obra / Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Situação</th><th>Aprovação</th></tr>
                                 </thead>
-                                <tbody id="recList"><tr><td colspan="6" class="text-center text-muted py-3">—</td></tr></tbody>
+                                <tbody id="recList"><tr><td colspan="8" class="text-center text-muted py-3">—</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -462,9 +462,9 @@
                 <div class="table-responsive" style="max-height:500px;">
                     <table class="table table-sm table-hover mb-0 align-middle">
                         <thead class="table-light" style="position:sticky;top:0;">
-                            <tr><th>Vencimento</th><th>Fornecedor</th><th>Descrição</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Valor</th><th>Situação</th></tr>
+                            <tr><th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th><th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th><th>Fornecedor</th><th>Descrição</th><th>Obra / Centro de custo</th><th>Categoria</th><th class="text-end">Valor</th><th>Situação</th><th>Aprovação</th></tr>
                         </thead>
-                        <tbody id="fullPayList"><tr><td colspan="7" class="text-center text-muted py-3">—</td></tr></tbody>
+                        <tbody id="fullPayList"><tr><td colspan="9" class="text-center text-muted py-3">—</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -481,9 +481,9 @@
                 <div class="table-responsive" style="max-height:500px;">
                     <table class="table table-sm table-hover mb-0 align-middle">
                         <thead class="table-light" style="position:sticky;top:0;">
-                            <tr><th>Vencimento</th><th>Cliente</th><th>Descrição</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Valor</th><th>Situação</th></tr>
+                            <tr><th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th><th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th><th>Cliente</th><th>Descrição</th><th>Obra / Centro de custo</th><th>Categoria</th><th class="text-end">Valor</th><th>Situação</th><th>Aprovação</th></tr>
                         </thead>
-                        <tbody id="fullRecList"><tr><td colspan="7" class="text-center text-muted py-3">—</td></tr></tbody>
+                        <tbody id="fullRecList"><tr><td colspan="9" class="text-center text-muted py-3">—</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -570,8 +570,8 @@
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light" style="position:sticky;top:0;">
                             <tr>
-                                <th>Vencimento</th><th>Previsão</th><th>Tipo</th><th>Fornecedor / Cliente</th>
-                                <th>Descrição</th><th>Centro de custo</th><th>Categoria</th>
+                                <th class="text-nowrap" title="Data de vencimento cadastrada no Nibo. Nunca é alterada.">Vencimento original</th><th class="text-nowrap" title="Data em que o pagamento deve acontecer. Usada em todos os cálculos. Clique na linha para alterar.">Data prevista de pagamento</th><th>Tipo</th><th>Fornecedor / Cliente</th>
+                                <th>Descrição do lançamento</th><th>Obra / Centro de custo</th><th>Categoria</th>
                                 <th class="text-end">Valor</th><th>Situação</th><th>Aprovação</th>
                             </tr>
                         </thead>
@@ -582,6 +582,57 @@
             <div class="modal-footer justify-content-between">
                 <span class="small text-muted">Clique em outra barra do gráfico para ver outro período.</span>
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: editar data prevista de pagamento / aprovação de um lançamento -->
+<div class="modal fade" id="lancModal" tabindex="-1" aria-hidden="true" style="z-index:1065">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-0" id="lancTitle">Lançamento</h5>
+                    <div class="small text-muted" id="lancSub"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-4">
+                        <div class="border rounded p-2 h-100 bg-light">
+                            <div class="small text-uppercase text-muted fw-semibold">Vencimento original</div>
+                            <div class="fs-5 fw-bold" id="lancVenc">—</div>
+                            <div class="small text-muted">Cadastrado no Nibo. Não é alterado.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="border rounded p-2 h-100 bg-light">
+                            <div class="small text-uppercase text-muted fw-semibold">Previsão no Nibo</div>
+                            <div class="fs-5 fw-bold" id="lancPrevNibo">—</div>
+                            <div class="small text-muted">Data prevista vinda do Nibo.</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="border border-primary rounded p-2 h-100" style="background:#eff6ff">
+                            <div class="small text-uppercase text-primary fw-semibold">Data prevista de pagamento</div>
+                            <input type="date" id="lancNovaData" class="form-control form-control-sm fw-bold mt-1">
+                            <div class="small text-muted mt-1" id="lancDataInfo">Usada no saldo, fluxo e indicadores.</div>
+                        </div>
+                    </div>
+                </div>
+                <label class="form-label small mb-1" for="lancMotivo">Motivo / observação da alteração</label>
+                <textarea id="lancMotivo" class="form-control form-control-sm mb-2" rows="2" placeholder="Ex.: pagamento postergado pelo fornecedor"></textarea>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button class="btn btn-sm btn-primary" id="lancSalvar"><i class="bi bi-check2"></i> Salvar data prevista</button>
+                    <button class="btn btn-sm btn-outline-secondary d-none" id="lancVoltarNibo"><i class="bi bi-arrow-counterclockwise"></i> Voltar à previsão do Nibo</button>
+                    <span class="ms-auto" id="lancAprov"></span>
+                </div>
+                <div class="small text-muted mb-3"><i class="bi bi-shield-lock"></i> Alteração interna do painel: o Nibo não é modificado (integração somente leitura).</div>
+                <table class="table table-sm mb-3"><tbody id="lancDados"></tbody></table>
+                <h6 class="fw-semibold"><i class="bi bi-clock-history"></i> Histórico de alterações da data prevista</h6>
+                <div id="lancHist" class="small text-muted">Carregando…</div>
             </div>
         </div>
     </div>
@@ -658,6 +709,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
 /* Override de data — badge azul */
 .badge-override { background:#2563eb; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; cursor:pointer; }
 /* Tooltip financeiro simples */
+#flowBody [data-flow] { cursor:pointer; }
+#flowBody [data-flow]:hover { outline:1px dashed #2563eb; outline-offset:-2px; }
 .fin-tip { position:fixed; background:#1e293b; color:#f8fafc; font-size:12px; padding:8px 12px; border-radius:8px;
            max-width:360px; white-space:pre-wrap; line-height:1.5; z-index:9999; pointer-events:none;
            box-shadow:0 4px 20px rgba(0,0,0,.35); display:none; }
@@ -774,11 +827,15 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         if (f.contact && !matchContact(x, f.contact, 'contact')) return false;
         if (f.category && !matchContact(x, f.category, 'category')) return false;
         const { start, end } = periodRange();
-        const d = parseDate(x.due_date);
+        const d = payDate(x);   // período pela data prevista de pagamento (efetiva)
         if (!d) return false;
         return d >= start && d <= end;
     }
     function filteredPayables() { return state.payables.filter(matchesAll); }
+    // Data efetiva do pagamento: data interna (painel) > previsão do Nibo > vencimento original.
+    // O servidor já substitui forecast_date pela data interna quando ela existe.
+    function payDateStr(x) { return x.forecast_override || x.forecast_date || x.due_date || ''; }
+    function payDate(x) { return parseDate(payDateStr(x)); }
     function filteredReceivables() { return state.receivables.filter(matchesAll); }
 
     // Casa um lançamento com o valor do filtro (que pode ser um ID ou um nome)
@@ -1041,7 +1098,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             const changed = !!r.date_changed;
             const nChanges = (r.date_history || []).length + (r.forecast_override ? 1 : 0);
             // Previsto inicial e postergado (previsto atual)
-            const previstoInicial = r.original_forecast_date || r.forecast_date || r.due_date;
+            // Primeira previsão conhecida (do Nibo); a data interna do painel não entra aqui
+            const previstoInicial = r.original_forecast_date || r.forecast_nibo || (r.forecast_override ? r.due_date : r.forecast_date) || r.due_date;
             const postergado = changed
                 ? dateLabel(r.forecast_date)
                     + ' <i class="bi bi-arrow-repeat" style="color:#6f42c1;" title="Previsto postergado"></i>'
@@ -1054,8 +1112,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             const rateadoBadge = isRateado
                 ? ' <span class="badge bg-info" style="font-size:9px">RATEADO</span>'
                 : '';
-            return '<tr class="' + rowClass + '" data-id="' + esc(r.id||'') + '" style="cursor:pointer;">'
-                + '<td class="text-nowrap">' + dateLabel(r.due_date) + '</td>'
+            return '<tr class="lanc-row ' + rowClass + '"' + lancAttrs(r) + ' style="cursor:pointer;" title="Clique para alterar a data prevista ou aprovar">'
+                + '<td class="text-nowrap">' + vencCell(r) + '</td>'
                 + '<td class="text-nowrap">' + dateLabel(previstoInicial) + '</td>'
                 + '<td class="text-nowrap">' + overrideCell(r) + '</td>'
                 + '<td><span class="badge bg-danger">' + dias + ' d</span></td>'
@@ -1072,7 +1130,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
 
     // ── Listas quem pagar / quem recebe ───────────────────────────────
     function renderSimpleList(tbodyId, totalId, items, valClass) {
-        const rows = items.slice().sort((a,b) => (parseDate(a.due_date)||0) - (parseDate(b.due_date)||0));
+        const rows = items.slice().sort((a,b) => (payDate(a)||0) - (payDate(b)||0));
         el(totalId).textContent = fmtMoneyFull(sum(rows));
         const tb = el(tbodyId);
         if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Nada no período.</td></tr>'; return; }
@@ -1091,8 +1149,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
                 ? `${esc(r.cost_center || '—')} <a href="#" onclick="showRateioModal(event, '${r.id}')" style="text-decoration:none" title="Ver distribuição"><i class="bi bi-pie-chart-fill text-primary"></i></a>`
                 : esc(r.cost_center || '—');
             const dueTip = 'Vencimento (fixo Nibo): ' + (r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '\nPrevisão atual: ' + (r.forecast_date ? new Date(r.forecast_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + (hasOverride ? '\n(ajustado manualmente)' : '');
-            return '<tr' + rowClass + '>'
-                + '<td data-fin-tip="' + esc(dueTip) + '">' + dateLabel(r.due_date) + mark + '</td>'
+            return '<tr' + rowClass.replace('class="', 'class="lanc-row ') + (rowClass ? '' : ' class="lanc-row"') + lancAttrs(r) + ' style="cursor:pointer" title="Clique para alterar a data prevista ou aprovar">'
+                + '<td data-fin-tip="' + esc(dueTip) + '">' + vencCell(r) + mark + '</td>'
                 + '<td>' + overrideCell(r) + '</td>'
                 + '<td>' + esc(r.contact_name && r.contact_name !== '—' ? r.contact_name : (r.description||'—')) + rateadoBadge + '</td>'
                 + '<td>' + ccDisplay + '</td>'
@@ -1123,20 +1181,16 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
     // ── Drill-down: abre modal com os lançamentos de um ponto ─────────
     let drillModal = null;
     let drillItems = [];
-    function openDrill(title, items) {
-        drillItems = items.slice().sort((a,b) => (parseDate(a.due_date)||0) - (parseDate(b.due_date)||0));
+    function openDrill(title, items, introHtml) {
+        drillItems = items.slice().sort((a,b) => (payDate(a)||0) - (payDate(b)||0));
         el('drillTitle').innerHTML = '<i class="bi bi-list-ul"></i> ' + esc(title);
 
-        // Se for um único item com histórico de postergação, mostra um painel
-        // de rastreabilidade em destaque no topo do modal.
+        // Origem do valor (texto explicativo) + painel de rastreabilidade de datas, quando houver
         const box = el('drillHistory');
-        if (items.length === 1 && (items[0].date_history || []).length) {
-            box.innerHTML = historyPanel(items[0]);
-            box.classList.remove('d-none');
-        } else {
-            box.innerHTML = '';
-            box.classList.add('d-none');
-        }
+        let topo = introHtml || '';
+        if (items.length === 1 && (items[0].date_history || []).length) topo += historyPanel(items[0]);
+        if (topo) { box.innerHTML = topo; box.classList.remove('d-none'); }
+        else { box.innerHTML = ''; box.classList.add('d-none'); }
 
         renderDrill('');
         if (!drillModal) drillModal = new bootstrap.Modal(el('drillModal'));
@@ -1189,77 +1243,17 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
     // ── Override interno de forecast_date ────────────────────────────
     // O usuário altera manualmente a data prevista; a alteração fica no banco e é
     // aplicada pelo servidor sobre o snapshot antes de retornar o payload.
-    window.overrideEditar = async function(scheduleId, company, currentForecast) {
-        const novaData = prompt(
-            'Nova data prevista de pagamento (AAAA-MM-DD).\nDeixe em branco para remover o ajuste e voltar ao Nibo.\nData atual: ' + (currentForecast || '—'),
-            currentForecast ? currentForecast.slice(0,10) : ''
-        );
-        if (novaData === null) return; // cancelou
-        const nota = novaData ? (prompt('Motivo da alteração (opcional):') || '') : '';
-        const co = company || currentCompany;
-        try {
-            const r = await (await fetch('/admin/finance/override/salvar', {
-                method: 'POST',
-                body: new URLSearchParams({ company: co, schedule_id: scheduleId, forecast_date: novaData.trim(), note: nota })
-            })).json();
-            if (!r.ok) { showError(r.error || 'Não foi possível salvar. As migrations 061/062 foram executadas?'); return; }
-            clearCache(co); clearCache('completo');
-            await loadData(true); saldoCarregar();
-        } catch(e) { showError('Falha de conexão.'); }
-    };
+    // (substituído por lancAbrir)
+
 
     // ── Histórico completo de postergações (modal) ────────────────────
     let histModal = null;
-    window.overrideHistorico = async function(scheduleId, company, r) {
-        if (!histModal) histModal = new bootstrap.Modal(el('histModal'));
-        el('histBody').innerHTML = '<div class="text-center text-muted py-4">Carregando…</div>';
-        histModal.show();
-        const co = company || currentCompany;
-        let dbHist = [];
-        try {
-            const res = await (await fetch('/admin/finance/override/historico?company=' + encodeURIComponent(co) + '&schedule_id=' + encodeURIComponent(scheduleId))).json();
-            dbHist = res.historico || [];
-        } catch(e) {}
-        // Mescla com o histórico que veio no snapshot (origem='nibo', não persistido no banco)
-        const snapHist = (r && r.date_history) ? r.date_history.map(h => ({ from_date: h.from, to_date: h.to, created_at: h.at, origem: 'nibo', note: null, created_by_name: null })) : [];
-        const all = [...snapHist, ...dbHist].sort((a,b) => (a.created_at||'').localeCompare(b.created_at||''));
-        const ftDate = s => s ? new Date(s.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—';
-        const ftDtHr = s => s ? new Date(String(s).replace(' ','T')).toLocaleString('pt-BR') : '—';
-        if (!all.length) {
-            el('histBody').innerHTML = '<p class="text-muted text-center py-4">Nenhuma alteração registrada.</p>';
-            return;
-        }
-        const rows = all.map(h => {
-            const origemBadge = h.origem === 'manual'
-                ? '<span class="badge bg-primary">Painel</span>'
-                : '<span class="badge" style="background:#6f42c1">Nibo (sync)</span>';
-            return '<tr>'
-                + '<td>' + esc(ftDtHr(h.created_at)) + '</td>'
-                + '<td>' + esc(ftDate(h.from_date)) + '</td>'
-                + '<td><i class="bi bi-arrow-right-short"></i> <strong>' + esc(ftDate(h.to_date)) + '</strong></td>'
-                + '<td>' + origemBadge + '</td>'
-                + '<td>' + esc(h.created_by_name || '—') + '</td>'
-                + '<td>' + esc(h.note || '—') + '</td></tr>';
-        }).join('');
-        el('histBody').innerHTML = '<p class="small text-muted mb-2">Vencimento (fixo Nibo): <strong>' + esc(r && r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '</strong></p>'
-            + '<table class="table table-sm table-hover"><thead class="table-light"><tr><th>Alterado em</th><th>Prev. anterior</th><th>Nova previsão</th><th>Origem</th><th>Responsável</th><th>Observação</th></tr></thead><tbody>' + rows + '</tbody></table>';
-    };
+    // (substituído por lancAbrir)
+
 
     // ── Aprovação de pagamento ────────────────────────────────────────
-    window.flagToggle = async function(scheduleId, company, currentApproved) {
-        const action = currentApproved ? 'remove' : 'approve';
-        const nota = !currentApproved ? (prompt('Observação sobre a aprovação (opcional):') || '') : '';
-        if (currentApproved && !confirm('Remover a aprovação deste pagamento?')) return;
-        try {
-            const r = await (await fetch('/admin/finance/flag/salvar', {
-                method: 'POST',
-                body: new URLSearchParams({ company: company || currentCompany, schedule_id: scheduleId, action, note: nota })
-            })).json();
-            if (!r.ok) { showError(r.error || 'Não foi possível salvar. A migration 063 foi executada?'); return; }
-            clearCache(company || currentCompany); clearCache('completo');
-            await loadData(true);
-        } catch(e) { showError('Falha de conexão.'); }
-    };
+    // (substituído por lancAbrir)
+
 
     function approvalCell(r) {
         const co = r.company || currentCompany;
@@ -1273,19 +1267,94 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             + '<i class="bi bi-circle"></i> Aprovar</button>';
     }
 
+    // Chave de um lançamento (empresa + id do Nibo) usada nas linhas clicáveis
+    function lancAttrs(r) { return ' data-lco="' + esc(r.company || currentCompany) + '" data-lid="' + esc(r.id || '') + '"'; }
+    function fmtD(sv) { return sv ? new Date(String(sv).slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—'; }
+    // Célula "Data prevista de pagamento": data efetiva + origem + botão evidente de alterar
     function overrideCell(r) {
-        const co = r.company || currentCompany;
-        const sid = r.id || '';
-        const cur = r.forecast_date || r.due_date || '';
-        const btn = '<button class="btn btn-sm btn-link p-0 ms-1" style="font-size:11px;color:#2563eb" title="Alterar data prevista" onclick="overrideEditar(\'' + esc(sid) + '\',\'' + esc(co) + '\',\'' + esc(cur) + '\')"><i class="bi bi-pencil-fill"></i></button>'
-            + '<button class="btn btn-sm btn-link p-0 ms-1" style="font-size:11px;color:#6f42c1" title="Histórico de alterações" onclick="overrideHistorico(\'' + esc(sid) + '\',\'' + esc(co) + '\',' + JSON.stringify(r) + ')"><i class="bi bi-clock-history"></i></button>';
+        const cur = payDateStr(r);
         const hasOverride = !!r.forecast_override;
-        const prevDate = r.due_date !== r.original_forecast_date ? (r.original_forecast_date || r.due_date) : null;
-        const prevHtml = prevDate ? '<div class="small text-muted text-decoration-line-through">' + esc(new Date(prevDate.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR')) + '</div>' : '';
-        const curHtml = '<span class="' + (hasOverride ? 'badge-override' : (r.date_changed ? 'fw-semibold' : '')) + '">'
-            + esc(new Date(cur.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR')) + '</span>';
-        return prevHtml + curHtml + btn;
+        const nibo = r.forecast_nibo || r.forecast_date || r.due_date;
+        const mudou = String(cur).slice(0,10) !== String(r.due_date || '').slice(0,10);
+        const origem = hasOverride ? '<div class="small" style="color:#2563eb">ajustada no painel</div>'
+                     : (mudou ? '<div class="small" style="color:#6f42c1">postergada no Nibo</div>' : '');
+        const antes = hasOverride && nibo && String(nibo).slice(0,10) !== String(cur).slice(0,10)
+            ? '<div class="small text-muted text-decoration-line-through" title="Previsão do Nibo">' + esc(fmtD(nibo)) + '</div>' : '';
+        return '<div class="d-flex align-items-start gap-1">'
+            + '<div>' + antes + '<span class="fw-semibold' + (hasOverride ? ' badge-override' : '') + '">' + esc(fmtD(cur)) + '</span>' + origem + '</div>'
+            + '<button type="button" class="btn btn-sm btn-outline-primary py-0 px-1 lanc-edit" style="font-size:11px" title="Alterar data prevista de pagamento"' + lancAttrs(r) + '><i class="bi bi-pencil"></i> alterar</button>'
+            + '</div>';
     }
+    // Célula "Vencimento original" (fixa, do Nibo)
+    function vencCell(r) { return '<span class="text-nowrap" title="Vencimento original (Nibo) — não é alterado">' + dateLabel(r.due_date) + '</span>'; }
+
+    // ── Modal do lançamento: alterar data prevista, aprovar e ver histórico ──
+    let lancModal = null, lancAtual = null;
+    function acharLanc(co, id) {
+        return [...state.payables, ...state.receivables].find(x => String(x.id || '') === String(id) && (!x.company || x.company === co || currentCompany !== 'completo'));
+    }
+    window.lancAbrir = function (co, id) {
+        const r = acharLanc(co, id);
+        if (!r) { showError('Lançamento não encontrado.'); return; }
+        lancAtual = { r, co: r.company || co || currentCompany, id: String(id) };
+        if (!lancModal) lancModal = new bootstrap.Modal(el('lancModal'));
+        el('lancTitle').textContent = (r.contact_name && r.contact_name !== '—' ? r.contact_name : (r.description || 'Lançamento')) + ' — ' + fmtMoneyFull(r._valor_original || r.value);
+        el('lancSub').textContent = (r.type === 'receivable' ? 'A receber' : 'A pagar') + (r.company_label ? ' · ' + r.company_label : '') + (r._rateado ? ' · rateado: esta linha = ' + fmtMoneyFull(r.value) : '');
+        el('lancVenc').textContent = fmtD(r.due_date);
+        el('lancPrevNibo').textContent = fmtD(r.forecast_nibo || (r.forecast_override ? null : r.forecast_date) || r.due_date);
+        el('lancNovaData').value = String(payDateStr(r)).slice(0,10);
+        el('lancMotivo').value = '';
+        el('lancDataInfo').innerHTML = r.forecast_override
+            ? 'Ajustada no painel' + (r.forecast_override_at ? ' em ' + esc(new Date(String(r.forecast_override_at).replace(' ','T')).toLocaleString('pt-BR')) : '') + (r.forecast_override_note ? '<br>Motivo: ' + esc(r.forecast_override_note) : '')
+            : 'Usada no saldo, fluxo e indicadores.';
+        el('lancVoltarNibo').classList.toggle('d-none', !r.forecast_override);
+        el('lancAprov').innerHTML = r._approved
+            ? '<span class="badge bg-success me-1"><i class="bi bi-check2-circle"></i> Pagamento aprovado</span><span class="small text-muted">' + esc(r._approved_by || '') + (r._approved_at ? ' · ' + esc(new Date(String(r._approved_at).replace(' ','T')).toLocaleString('pt-BR')) : '') + '</span> <button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="lancAprovar(false)">remover aprovação</button>'
+            : '<button class="btn btn-sm btn-outline-success" onclick="lancAprovar(true)"><i class="bi bi-check2-circle"></i> Marcar pagamento aprovado</button>';
+        el('lancDados').innerHTML =
+            '<tr><th class="text-muted fw-normal" style="width:180px">Descrição</th><td>' + esc(r.description || '—') + '</td></tr>'
+          + '<tr><th class="text-muted fw-normal">Obra / Centro de custo</th><td>' + esc(r.cost_center || '—') + '</td></tr>'
+          + '<tr><th class="text-muted fw-normal">Categoria</th><td>' + esc(r.category || '—') + '</td></tr>'
+          + '<tr><th class="text-muted fw-normal">Situação</th><td>' + statusBadge(r.status) + '</td></tr>';
+        el('lancHist').innerHTML = 'Carregando…';
+        lancModal.show();
+        lancCarregarHist();
+    };
+    async function lancCarregarHist() {
+        const { r, co, id } = lancAtual;
+        let db = [];
+        try { db = (await (await fetch('/admin/finance/override/historico?company=' + encodeURIComponent(co) + '&schedule_id=' + encodeURIComponent(id))).json()).historico || []; } catch (e) {}
+        const snap = (r.date_history || []).map(h => ({ from_date: h.from, to_date: h.to, created_at: h.at, origem: 'nibo' }));
+        const all = [...snap, ...db].sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+        el('lancHist').innerHTML = !all.length ? 'Nenhuma alteração registrada.'
+            : '<table class="table table-sm mb-0"><thead class="table-light"><tr><th>Alterado em</th><th>Previsão anterior</th><th>Nova previsão</th><th>Responsável</th><th>Observação</th><th>Origem</th></tr></thead><tbody>'
+              + all.map(h => '<tr><td>' + esc(h.created_at ? new Date(String(h.created_at).replace(' ','T')).toLocaleString('pt-BR') : '—') + '</td><td>' + esc(fmtD(h.from_date)) + '</td><td class="fw-semibold">' + esc(fmtD(h.to_date)) + '</td><td>' + esc(h.created_by_name || '—') + '</td><td>' + esc(h.note || '—') + '</td><td>'
+                + (h.origem === 'manual' ? '<span class="badge bg-primary">Alterado no painel</span>' : '<span class="badge" style="background:#6f42c1">Importado do Nibo</span>') + '</td></tr>').join('')
+              + '</tbody></table>';
+    }
+    async function lancGravarData(data) {
+        const { co, id, r: lr } = lancAtual;
+        const niboD = String(lr.forecast_nibo || (lr.forecast_override ? '' : lr.forecast_date) || lr.due_date || '').slice(0,10);
+        const r = await (await fetch('/admin/finance/override/salvar', { method: 'POST', body: new URLSearchParams({ company: co, schedule_id: id, forecast_date: data, note: el('lancMotivo').value.trim(), from_date: String(payDateStr(lr)).slice(0,10), nibo_date: niboD }) })).json();
+        if (!r.ok) { showError(r.error || 'Não foi possível salvar.'); return false; }
+        clearCache(co); clearCache('completo');
+        await loadData(true);
+        lancAbrir(co, id);   // reabre com os dados recalculados
+        return true;
+    }
+    window.lancAprovar = async function (aprovar) {
+        const { co, id } = lancAtual;
+        if (!aprovar && !confirm('Remover a aprovação deste pagamento? A remoção fica registrada.')) return;
+        const r = await (await fetch('/admin/finance/flag/salvar', { method: 'POST', body: new URLSearchParams({ company: co, schedule_id: id, action: aprovar ? 'approve' : 'remove', note: el('lancMotivo').value.trim() }) })).json();
+        if (!r.ok) { showError(r.error || 'Não foi possível salvar.'); return; }
+        clearCache(co); clearCache('completo');
+        await loadData(true);
+        lancAbrir(co, id);
+    };
+    // Mantém as funções antigas (botões existentes) apontando para o novo modal
+    window.overrideEditar = function (sid, co) { lancAbrir(co, sid); };
+    window.overrideHistorico = function (sid, co) { lancAbrir(co, sid); };
+    window.flagToggle = async function (sid, co, aprovado) { lancAtual = { r: acharLanc(co, sid), co, id: sid }; await lancAprovar(!aprovado); };
 
     // ── Contabilidade: resumo de alterações ───────────────────────────
     let _ctbPostergs = [], _ctbFlags = [], contabModal = null;
@@ -1453,6 +1522,14 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         if (fpay.length > 5) payTip += '…e mais ' + (fpay.length-5);
         el('cardPay').setAttribute('data-fin-tip', payTip);
         // Tooltip "Vai sobrar"
+        // Clique nos cards: abre a composição (origem do valor)
+        const rotaPeriodo = el('periodRangeLabel') ? el('periodRangeLabel').textContent.trim() : '';
+        const base = (txt) => '<div class="alert alert-light border small mb-2"><strong>Origem do valor:</strong> ' + txt + (rotaPeriodo ? '<br><span class="text-muted">' + esc(rotaPeriodo) + '</span>' : '') + '</div>';
+        const clk = (id, fn) => { const n = el(id); n.style.cursor = 'pointer'; n.onclick = fn; };
+        clk('cardBalance', () => openDrill('Tenho hoje — composição do saldo', [], base('soma do saldo de cada conta bancária vinda do Nibo' + saldoOrigemTxt() + ' Total exibido: <strong>' + fmtMoneyFull(bal) + '</strong>.') + contasTabelaHtml()));
+        clk('cardReceive', () => openDrill('Vou receber — lançamentos que compõem', frec, base('soma dos <strong>' + frec.length + '</strong> lançamentos a receber com data prevista de pagamento no período e dentro dos filtros = <strong>' + fmtMoneyFull(toReceive) + '</strong>.')));
+        clk('cardPay', () => openDrill('Tenho que pagar — lançamentos que compõem', fpay, base('soma dos <strong>' + fpay.length + '</strong> lançamentos a pagar com data prevista de pagamento no período e dentro dos filtros = <strong>' + fmtMoneyFull(toPay) + '</strong>.')));
+        clk('cardLeft', () => openDrill('Vai sobrar — composição', [...frec, ...fpay], base('Tenho hoje + Vou receber − Tenho que pagar<br>= ' + fmtMoneyFull(bal) + ' + ' + fmtMoneyFull(toReceive) + ' − ' + fmtMoneyFull(toPay) + ' = <strong>' + fmtMoneyFull(left) + '</strong>.<br>Abaixo, as entradas e saídas do período.')));
         el('cardLeft').setAttribute('data-fin-tip', 'Saldo + Receber − Pagar\n= ' + fmtMoneyFull(bal) + ' + ' + fmtMoneyFull(toReceive) + ' − ' + fmtMoneyFull(toPay) + '\n= ' + fmtMoneyFull(left));
     }
 
@@ -1473,7 +1550,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             + '<span class="badge bg-danger">Saídas: ' + fmtMoneyFull(totOut) + '</span>'
             + '<span class="badge bg-secondary">' + rows.length + ' lançamentos</span>';
         const tb = el('drillBody');
-        if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Nenhum lançamento.</td></tr>'; return; }
+        if (!rows.length) { tb.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">Nenhum lançamento.</td></tr>'; return; }
         tb.innerHTML = rows.map(r => {
             const tipo = r.type === 'payable'
                 ? '<span class="badge bg-danger-subtle text-danger">Saída</span>'
@@ -1486,11 +1563,11 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             const rateadoBadge = isRateado
                 ? ' <span class="badge bg-info" style="font-size:9px">RATEADO</span>'
                 : '';
-            return '<tr' + rowClass + '>'
-                + '<td class="text-nowrap">' + dateLabel(r.due_date) + '</td>'
+            return '<tr' + rowClass.replace('class="', 'class="lanc-row ') + (rowClass ? '' : ' class="lanc-row"') + lancAttrs(r) + ' style="cursor:pointer" title="Clique para alterar a data prevista ou aprovar">'
+                + '<td class="text-nowrap">' + vencCell(r) + '</td>'
                 + '<td class="text-nowrap">' + overrideCell(r) + '</td>'
                 + '<td>' + tipo + '</td>'
-                + '<td>' + esc(r.contact_name) + rateadoBadge + '</td>'
+                + '<td>' + esc(r.contact_name) + rateadoBadge + (r.company_label ? '<div class="small text-muted">' + esc(r.company_label) + '</div>' : '') + '</td>'
                 + '<td style="min-width:260px; white-space:normal; word-break:break-word;">' + esc(r.description) + dateHistoryHtml(r) + '</td>'
                 + '<td>' + (r.cost_centers && r.cost_centers.length > 1
                     ? `${esc(r.cost_center)} <a href="#" onclick="showRateioModal(event, '${r.id}')" style="text-decoration:none" title="Ver distribuição"><i class="bi bi-pie-chart-fill text-primary"></i></a>`
@@ -1507,7 +1584,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         let { start, end } = periodRange();
         // Se for "Tudo", ajusta a janela aos dados existentes
         if (start.getFullYear() <= 2000 || end.getFullYear() >= 2100) {
-            const dates = [...fpay, ...frec].map(x => parseDate(x.due_date)).filter(Boolean).sort((a,b)=>a-b);
+            const dates = [...fpay, ...frec].map(x => payDate(x)).filter(Boolean).sort((a,b)=>a-b);
             if (dates.length) { start = dates[0]; end = dates[dates.length-1]; }
         }
         // Escolhe o agrupamento conforme o tamanho da janela
@@ -1516,8 +1593,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         const periods = buildPeriods(start, end, grouping);
         const map = {};
         periods.forEach(p => map[p.key] = { in:0, out:0, inItems:[], outItems:[] });
-        frec.forEach(x => { const k = periodKeyForDate(parseDate(x.due_date), grouping); if (map[k]) { map[k].in += Number(x.value)||0; map[k].inItems.push(x); } });
-        fpay.forEach(x => { const k = periodKeyForDate(parseDate(x.due_date), grouping); if (map[k]) { map[k].out += Number(x.value)||0; map[k].outItems.push(x); } });
+        frec.forEach(x => { const k = periodKeyForDate(payDate(x), grouping); if (map[k]) { map[k].in += Number(x.value)||0; map[k].inItems.push(x); } });
+        fpay.forEach(x => { const k = periodKeyForDate(payDate(x), grouping); if (map[k]) { map[k].out += Number(x.value)||0; map[k].outItems.push(x); } });
 
         const labels = periods.map(p => p.plain);
         if (charts.inOut) charts.inOut.destroy();
@@ -1548,8 +1625,8 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
     function groupInOut(fpay, frec, grouping) {
         const map = {};
         const ensure = k => { if (!map[k]) map[k] = { in:0, out:0, inItems:[], outItems:[] }; return map[k]; };
-        frec.forEach(x => { const d = parseDate(x.due_date); if (!d) return; const m = ensure(periodKeyForDate(d, grouping)); m.in += Number(x.value)||0; m.inItems.push(x); });
-        fpay.forEach(x => { const d = parseDate(x.due_date); if (!d) return; const m = ensure(periodKeyForDate(d, grouping)); m.out += Number(x.value)||0; m.outItems.push(x); });
+        frec.forEach(x => { const d = payDate(x); if (!d) return; const m = ensure(periodKeyForDate(d, grouping)); m.in += Number(x.value)||0; m.inItems.push(x); });
+        fpay.forEach(x => { const d = payDate(x); if (!d) return; const m = ensure(periodKeyForDate(d, grouping)); m.out += Number(x.value)||0; m.outItems.push(x); });
         return Object.keys(map).sort().map(k => ({ key:k, in:map[k].in, out:map[k].out, inItems:map[k].inItems, outItems:map[k].outItems }));
     }
     function keyToLabel(key, grouping) {
@@ -1702,25 +1779,26 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
                 (r.cost_center||'').toLowerCase().includes(q) ||
                 (r.category||'').toLowerCase().includes(q));
         }
-        rows.sort((a,b) => (parseDate(a.due_date)||0) - (parseDate(b.due_date)||0));
+        rows.sort((a,b) => (payDate(a)||0) - (payDate(b)||0));
         const openTotal = rows.filter(r => r.status !== 'paid').reduce((a,x)=>a+(Number(x.value)||0),0);
         el(totalId).textContent = fmtMoneyFull(openTotal);
         const tb = el(tbodyId);
-        if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Nenhuma conta encontrada.</td></tr>'; return; }
+        if (!rows.length) { tb.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">Nenhuma conta encontrada.</td></tr>'; return; }
         tb.innerHTML = rows.map(r => {
             const changed = !!r.date_changed;
             const rowClass = changed ? ' class="row-postponed"' : '';
             const curForecast = r.forecast_date || r.due_date;
-            const dateCell = changed
-                ? '<span class="text-muted text-decoration-line-through">' + dateLabel(r.original_forecast_date) + '</span> <i class="bi bi-arrow-right-short" style="color:#6f42c1;"></i> <strong style="color:#6f42c1;">' + dateLabel(curForecast) + '</strong>'
-                : dateLabel(curForecast);
-            return '<tr' + rowClass + '><td class="text-nowrap">' + dateCell + '</td>'
+            const rc = r._approved ? 'row-approved' : (changed ? 'row-postponed' : '');
+            return '<tr class="lanc-row ' + rc + '"' + lancAttrs(r) + ' style="cursor:pointer" title="Clique para alterar a data prevista ou aprovar">'
+                + '<td>' + vencCell(r) + '</td>'
+                + '<td>' + overrideCell(r) + '</td>'
                 + '<td>' + esc(r.contact_name) + '</td>'
                 + '<td class="text-truncate" style="max-width:240px;">' + esc(r.description) + '</td>'
                 + '<td>' + esc(r.cost_center) + '</td>'
                 + '<td>' + esc(r.category) + '</td>'
                 + '<td class="text-end fw-semibold">' + fmtMoneyFull(r.value) + '</td>'
-                + '<td>' + statusBadge(r.status) + '</td></tr>';
+                + '<td>' + statusBadge(r.status) + '</td>'
+                + '<td>' + approvalCell(r) + '</td></tr>';
         }).join('');
     }
 
@@ -1732,21 +1810,24 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         let { start, end } = periodRange();
         // Se for "Tudo" (janela gigante), limita a matriz aos dados existentes
         if (start.getFullYear() <= 2000 || end.getFullYear() >= 2100) {
-            const dates = [...fpay, ...frec].map(x => parseDate(x.due_date)).filter(Boolean).sort((a,b)=>a-b);
+            const dates = [...fpay, ...frec].map(x => payDate(x)).filter(Boolean).sort((a,b)=>a-b);
             if (dates.length) { start = dates[0]; end = dates[dates.length-1]; }
             else { start = new Date(); end = new Date(); }
         }
         const periods = buildPeriods(start, end, grouping);
         const map = {};
-        periods.forEach(p => map[p.key] = { in:0, out:0, inBy:{}, outBy:{} });
+        periods.forEach(p => map[p.key] = { in:0, out:0, inBy:{}, outBy:{}, inItems:[], outItems:[], inByItems:{}, outByItems:{} });
         function add(list, field, byField) {
             list.forEach(x => {
-                const k = periodKeyForDate(parseDate(x.due_date), grouping);
+                const k = periodKeyForDate(payDate(x), grouping);
                 if (!map[k]) return;
                 const v = Number(x.value)||0;
                 map[k][field] += v;
                 const name = x.contact_name && x.contact_name!=='—' ? x.contact_name : (x.description||'Outros');
                 map[k][byField][name] = (map[k][byField][name]||0) + v;
+                const itemsKey = field === 'in' ? 'inItems' : 'outItems', byKey = field === 'in' ? 'inByItems' : 'outByItems';
+                map[k][itemsKey].push(x);
+                (map[k][byKey][name] = map[k][byKey][name] || []).push(x);
             });
         }
         add(frec, 'in', 'inBy'); add(fpay, 'out', 'outBy');
@@ -1755,21 +1836,55 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         let running = effectiveBalance();
         periods.forEach(p => { const m=map[p.key]; m.open=running; m.close=running+m.in-m.out; running=m.close; });
 
+        // Registro dos números clicáveis: cada célula abre a composição (lançamentos, obra, datas) do valor
+        flowReg = {}; flowSeq = 0;
+        const plainOf = {}; periods.forEach(p => { plainOf[p.key] = p.plain; });
+        const empresasDe = list => { const u = [...new Set(list.map(x => x.company_label).filter(Boolean))]; return u.length ? ' Empresa(s): ' + u.join(', ') + '.' : ''; };
+        const regFlow = (title, items, intro) => { const id = 'f' + (++flowSeq); flowReg[id] = { title, items, intro }; return ' data-flow="' + id + '"'; };
+        const quando = k => grouping === 'day' ? 'o dia ' + plainOf[k] : (grouping === 'week' ? 'a semana ' + plainOf[k] : 'o mês ' + plainOf[k]);
+        const introLista = (rotulo, nome, k, items) => '<div class="alert alert-light border small mb-2"><strong>Origem do valor:</strong> soma dos <strong>' + items.length + '</strong> lançamento(s) ' + rotulo + (nome ? ' de <strong>' + esc(nome) + '</strong>' : '') + ' cuja <strong>data prevista de pagamento</strong> cai em ' + esc(quando(k)) + '. Valor = <strong>' + fmtMoneyFull(sum(items)) + '</strong>.' + esc(empresasDe(items)) + ' Os dados vêm do Nibo (última sincronização) e respeitam os filtros da tela.</div>';
         let head = '<tr><th>DATA</th>' + periods.map(p=>'<th>'+p.label+'</th>').join('') + '</tr>';
         el('flowHead').innerHTML = head;
         const cols = periods.map(p=>p.key);
         let body = '';
-        body += '<tr class="row-label"><td>SALDO INICIAL</td>' + cols.map(k=>'<td data-fin-tip="Saldo inicial do período\n= ' + esc(fmtMoneyFull(map[k].open)) + '">' + moneyCell(map[k].open) + '</td>').join('') + '</tr>';
-        body += '<tr class="sec-in row-label"><td>TOTAL DE ENTRADAS</td>' + cols.map(k=>'<td>' + moneyCell(map[k].in) + '</td>').join('') + '</tr>';
+        body += '<tr class="row-label"><td>SALDO INICIAL</td>' + cols.map((k, ci)=>{
+            const primeiro = ci === 0;
+            const intro = primeiro
+                ? '<div class="alert alert-light border small mb-2"><strong>Origem do valor:</strong> saldo inicial do 1º período = <strong>saldo atual das contas</strong> (card “Tenho hoje”) = <strong>' + fmtMoneyFull(map[k].open) + '</strong>.' + esc(saldoOrigemTxt()) + '</div>' + contasTabelaHtml()
+                : '<div class="alert alert-light border small mb-2"><strong>Origem do valor:</strong> é o <strong>saldo final do período anterior</strong> (' + esc(plainOf[cols[ci-1]]) + ') = ' + fmtMoneyFull(map[cols[ci-1]].open) + ' + entradas ' + fmtMoneyFull(map[cols[ci-1]].in) + ' − saídas ' + fmtMoneyFull(map[cols[ci-1]].out) + ' = <strong>' + fmtMoneyFull(map[k].open) + '</strong>. Abaixo, os lançamentos do período anterior.</div>';
+            const itens = primeiro ? [] : [...map[cols[ci-1]].inItems, ...map[cols[ci-1]].outItems];
+            return '<td' + regFlow('Saldo inicial — ' + plainOf[k], itens, intro) + ' data-fin-tip="Saldo inicial do período = ' + esc(fmtMoneyFull(map[k].open)) + '\n(clique para ver a origem)">' + moneyCell(map[k].open) + '</td>';
+        }).join('') + '</tr>';
+        body += '<tr class="sec-in row-label"><td>TOTAL DE ENTRADAS</td>' + cols.map(k=>'<td' + regFlow('Total de entradas — ' + plainOf[k], map[k].inItems, introLista('a RECEBER', '', k, map[k].inItems)) + ' data-fin-tip="Total de entradas = ' + esc(fmtMoneyFull(map[k].in)) + '\n(clique para ver os lançamentos)">' + moneyCell(map[k].in) + '</td>').join('') + '</tr>';
         [...incomeNames].sort((a,b)=>a.localeCompare(b)).forEach(name => {
-            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-in" data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].inBy[name]||0)) + '">' + moneyCell(map[k].inBy[name]||0) + '</td>').join('') + '</tr>';
+            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-in"' + ((map[k].inByItems[name]||[]).length ? regFlow(name + ' — ' + plainOf[k], map[k].inByItems[name], introLista('a RECEBER', name, k, map[k].inByItems[name])) : '') + ' data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].inBy[name]||0)) + ((map[k].inByItems[name]||[]).length ? '\n(clique para ver a composição)' : '') + '">' + moneyCell(map[k].inBy[name]||0) + '</td>').join('') + '</tr>';
         });
-        body += '<tr class="sec-out row-label"><td>TOTAL DE SAÍDAS</td>' + cols.map(k=>'<td>' + moneyCell(map[k].out) + '</td>').join('') + '</tr>';
+        body += '<tr class="sec-out row-label"><td>TOTAL DE SAÍDAS</td>' + cols.map(k=>'<td' + regFlow('Total de saídas — ' + plainOf[k], map[k].outItems, introLista('a PAGAR', '', k, map[k].outItems)) + ' data-fin-tip="Total de saídas = ' + esc(fmtMoneyFull(map[k].out)) + '\n(clique para ver os lançamentos)">' + moneyCell(map[k].out) + '</td>').join('') + '</tr>';
         [...expenseNames].sort((a,b)=>a.localeCompare(b)).forEach(name => {
-            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-out" data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].outBy[name]||0)) + '">' + moneyCell(map[k].outBy[name]||0) + '</td>').join('') + '</tr>';
+            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-out"' + ((map[k].outByItems[name]||[]).length ? regFlow(name + ' — ' + plainOf[k], map[k].outByItems[name], introLista('a PAGAR', name, k, map[k].outByItems[name])) : '') + ' data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].outBy[name]||0)) + ((map[k].outByItems[name]||[]).length ? '\n(clique para ver a composição)' : '') + '">' + moneyCell(map[k].outBy[name]||0) + '</td>').join('') + '</tr>';
         });
-        body += '<tr class="balance-row"><td>SALDO FINAL</td>' + cols.map(k=>{const v=map[k].close; return '<td class="'+(v<0?'text-danger':'')+'" data-fin-tip="Saldo final\n= ' + esc(fmtMoneyFull(map[k].open) + ' + ' + fmtMoneyFull(map[k].in) + ' − ' + fmtMoneyFull(map[k].out) + ' = ' + fmtMoneyFull(v)) + '">' + moneyCell(v) + '</td>';}).join('') + '</tr>';
+        body += '<tr class="balance-row"><td>SALDO FINAL</td>' + cols.map(k=>{const v=map[k].close; const introF = '<div class="alert alert-light border small mb-2"><strong>Origem do valor:</strong> saldo final = saldo inicial + entradas − saídas<br>= ' + fmtMoneyFull(map[k].open) + ' + ' + fmtMoneyFull(map[k].in) + ' − ' + fmtMoneyFull(map[k].out) + ' = <strong>' + fmtMoneyFull(v) + '</strong>.<br>Abaixo estão todas as entradas e saídas do período (pela data prevista de pagamento).</div>';
+            return '<td class="'+(v<0?'text-danger':'')+'"' + regFlow('Saldo final — ' + plainOf[k], [...map[k].inItems, ...map[k].outItems], introF) + ' data-fin-tip="Saldo final (clique para ver a composição)\n= ' + esc(fmtMoneyFull(map[k].open) + ' + ' + fmtMoneyFull(map[k].in) + ' − ' + fmtMoneyFull(map[k].out) + ' = ' + fmtMoneyFull(v)) + '">' + moneyCell(v) + '</td>';}).join('') + '</tr>';
         el('flowBody').innerHTML = body;
+    }
+    let flowReg = {}, flowSeq = 0;
+    document.addEventListener('click', e => {
+        const t = e.target && e.target.closest ? e.target.closest('#flowBody [data-flow]') : null;
+        if (!t) return;
+        const r = flowReg[t.getAttribute('data-flow')];
+        if (r) { finTipHide(); openDrill(r.title, r.items, r.intro); }
+    });
+    // Texto/tabela com a origem do saldo (contas do Nibo + ajuste manual)
+    function saldoOrigemTxt() {
+        const aj = saldoEscopo().map(k => saldoInfo[k]).filter(i => i && i.manual);
+        return aj.length ? ' Inclui ajuste manual de saldo: ' + aj.map(i => i.label + ' ' + fmtMoneyFull(i.manual.valor) + ' (Nibo: ' + fmtMoneyFull(i.nibo) + ')').join('; ') + '.' : ' Valor vindo do Nibo (pode ter até 24h de atraso).';
+    }
+    function contasTabelaHtml() {
+        const cs = (state.accounts || []).filter(a => currentCompany === 'completo' || !a.company || a.company === currentCompany);
+        if (!cs.length) return '';
+        return '<table class="table table-sm mb-2"><thead class="table-light"><tr><th>Conta</th><th>Empresa</th><th class="text-end">Saldo no Nibo</th></tr></thead><tbody>'
+            + cs.map(a => '<tr><td>' + esc(a.name || '(conta)') + '</td><td>' + esc(a.company_label || companyLabels[currentCompany] || '') + '</td><td class="text-end">' + fmtMoneyFull(a.balance) + '</td></tr>').join('')
+            + '<tr class="fw-semibold"><td colspan="2">Total das contas (Nibo)</td><td class="text-end">' + fmtMoneyFull(cs.reduce((x, a) => x + (Number(a.balance) || 0), 0)) + '</td></tr></tbody></table>';
     }
 
     // ── Recalcula tudo conforme período + filtros ─────────────────────
@@ -2150,13 +2265,23 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         // Filtro por nome no quadro de vencidas
         el('searchOverdue').addEventListener('input', renderOverdue);
 
-        // Clique numa conta vencida abre o detalhamento com a rastreabilidade
+        // Clique em qualquer lançamento (ou no botão "alterar") abre o modal para alterar a data prevista / aprovar
         document.addEventListener('click', function (ev) {
-            const tr = ev.target.closest('.overdue-row');
+            const btn = ev.target.closest('.lanc-edit');
+            const tr = btn || ev.target.closest('tr.lanc-row');
             if (!tr) return;
-            const id = tr.dataset.id;
-            const item = state.payables.find(x => String(x.id||'') === String(id));
-            if (item) openDrill('Detalhe da conta — ' + (item.contact_name || ''), [item]);
+            if (!btn && ev.target.closest('a, button, input, select, textarea')) return;   // outros botões da linha
+            ev.preventDefault();
+            lancAbrir(tr.dataset.lco, tr.dataset.lid);
+        });
+        el('lancSalvar').addEventListener('click', async function () {
+            const v = el('lancNovaData').value;
+            if (!v) { showError('Informe a data prevista de pagamento.'); return; }
+            this.disabled = true; try { await lancGravarData(v); } finally { this.disabled = false; }
+        });
+        el('lancVoltarNibo').addEventListener('click', async function () {
+            if (!confirm('Remover a data interna e voltar a usar a previsão do Nibo?')) return;
+            this.disabled = true; try { await lancGravarData(''); } finally { this.disabled = false; }
         });
 
         // Clique nas linhas das tabelas Semanal/Mensal/Anual abre o detalhamento
