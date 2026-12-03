@@ -128,6 +128,7 @@
     </div>
     <input type="hidden" id="ob-id">
     <input type="hidden" id="ob-custos-json" value="{}">
+    <input type="hidden" id="ob-custos-sem-json" value="{}">
     
     <!-- Abas -->
     <div class="ob-tabs" style="display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #e2e8f0">
@@ -265,6 +266,10 @@
         </div>
       </div>
       <div class="col-full">
+        <input type="search" id="ob-custos-busca" class="ob-inp" placeholder="Buscar categoria (ex.: comissão, aluguel)" oninput="obFiltrarCustos()" autocomplete="off">
+        <small id="ob-custos-busca-info" style="display:block;margin-top:4px;min-height:14px"></small>
+      </div>
+      <div class="col-full">
         <div id="ob-custos-list" style="display:grid;gap:10px">
           <!-- Categorias serão preenchidas dinamicamente -->
         </div>
@@ -341,11 +346,23 @@ function obRenderCustos(){
       }
       
       const contaNome = {}; cats.forEach(c => { contaNome[c.nome] = (contaNome[c.nome]||0)+1; });
+      const semAtuais = JSON.parse(document.getElementById('ob-custos-sem-json')?.value||'{}');
+      const nSem = obTotalSemanas();
       const html = cats.map(cat => {
         const val = custosAtuais[cat.id] || '';
+        const sj = semAtuais[cat.id] || [];
         const dup = contaNome[cat.nome] > 1 ? ` <small style="color:#b45309" title="Existem 2 categorias com este nome no Nibo. Preencha só a que você usa nos lançamentos.">⚠ ID …${obEsc(String(cat.id).slice(-6))}</small>` : '';
         return `<div class="ob-custo-item">
-          <label>${cat.nome}${dup}</label>
+          <div>
+            <label>${cat.nome}${dup}</label>
+            <div class="ob-sem" style="margin-top:6px;font-size:12px;color:#475569;display:flex;align-items:center;gap:6px;flex-wrap:wrap" title="Em quais semanas da obra este valor é distribuído. Vazio = todas as semanas. Se não for gasto nessas semanas, o saldo continua acumulando para as seguintes.">
+              Semanas: de
+              <input type="number" min="1" ${nSem?`max="${nSem}"`:''} class="ob-inp" style="width:72px;padding:3px 6px;font-size:12px" placeholder="todas" data-sem-ini="${cat.id}" value="${sj[0]||''}" oninput="obSemMudou()">
+              até
+              <input type="number" min="1" ${nSem?`max="${nSem}"`:''} class="ob-inp" style="width:72px;padding:3px 6px;font-size:12px" placeholder="todas" data-sem-fim="${cat.id}" value="${sj[1]||''}" oninput="obSemMudou()">
+              ${nSem?`<span>(a obra tem ${nSem} semanas)</span>`:'<span>(informe as datas da obra para ver o total de semanas)</span>'}
+            </div>
+          </div>
           <input type="text" class="ob-inp" data-cat-id="${cat.id}" 
                  value="${val ? fmtBRL(parseFloat(val)) : ''}" 
                  placeholder="R$ 0,00" 
@@ -355,6 +372,7 @@ function obRenderCustos(){
       
       document.getElementById('ob-custos-list').innerHTML = html || '<div style="color:#475569;text-align:center;padding:20px">Nenhuma categoria disponível.</div>';
       obCalcCustosTotal();
+      obFiltrarCustos();
       obCarregarPrevisao(id);
     })
     .catch(err => {
@@ -391,7 +409,7 @@ function obCarregarPrevisao(id){
           <td style="text-align:right">${s.projetado===null?'—':fmtBRL(s.projetado)}</td></tr>`).join('');
         return `<details style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px">
           <summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#0f172a">
-            <span>${obEsc(c.categoria)} <small style="color:#475569">${fmtBRL(c.previsto_total)} · ${fmtBRL(c.orcado_semanal)}/sem</small></span><span>${badge}</span>
+            <span>${obEsc(c.categoria)} <small style="color:#475569">${fmtBRL(c.previsto_total)} · ${fmtBRL(c.orcado_semanal)}/sem${c.janela_parcial?' · semanas '+c.janela[0]+' a '+c.janela[1]:''}</small></span><span>${badge}</span>
           </summary>
           <div style="overflow-x:auto;margin-top:8px"><table style="width:100%;font-size:11px;color:#1e293b;border-collapse:collapse">
             <thead><tr style="color:#475569;text-align:left"><th>Sem.</th><th>Período</th><th style="text-align:right" title="Custo previsto distribuído na semana">Orçado</th><th style="text-align:right">Saldo ant.</th><th style="text-align:right">Disponível</th><th style="text-align:right" title="Programado e ainda NÃO pago (data prevista). Quando é pago, passa para a coluna Pago.">Previsto</th><th style="text-align:right" title="Despesas pagas (data do pagamento)">Pago</th><th style="text-align:right">Saldo</th><th style="text-align:right" title="Saldo descontando o previsto ainda não pago">Projetado</th></tr></thead>
@@ -401,6 +419,40 @@ function obCarregarPrevisao(id){
       }).join('');
     })
     .catch(()=>{box.innerHTML='<div style="color:#b91c1c;font-size:12px">Falha ao carregar a previsão semanal.</div>';});
+}
+
+// Semanas da obra (mesma regra do servidor: dias de início a fim, de 7 em 7)
+function obTotalSemanas(){
+  const i=document.getElementById('ob-dinicio').value, f=document.getElementById('ob-dfim').value;
+  if(!i||!f) return 0;
+  const dias=Math.round((new Date(f+'T00:00:00Z')-new Date(i+'T00:00:00Z'))/86400000)+1;
+  return dias>0?Math.ceil(dias/7):0;
+}
+function obSemMudou(){ /* validação ocorre ao salvar; aqui só mantém os valores */ }
+function obColetaSemanas(){
+  const out={}, N=obTotalSemanas();
+  document.querySelectorAll('#ob-custos-list input[data-sem-ini]').forEach(ini=>{
+    const id=ini.dataset.semIni;
+    const fim=document.querySelector('#ob-custos-list input[data-sem-fim="'+id+'"]');
+    let a=parseInt(ini.value,10)||0, b=parseInt(fim&&fim.value,10)||0;
+    if(!a&&!b) return;
+    if(!a) a=1; if(!b) b=N||a;
+    out[id]=[a,b];
+  });
+  return out;
+}
+function obFiltrarCustos(){
+  const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const q=norm((document.getElementById('ob-custos-busca')||{}).value).trim();
+  const itens=document.querySelectorAll('#ob-custos-list .ob-custo-item');
+  let vis=0;
+  itens.forEach(it=>{
+    const ok=!q||norm(it.querySelector('label')?.textContent).includes(q);
+    it.style.display=ok?'':'none';
+    if(ok) vis++;
+  });
+  const info=document.getElementById('ob-custos-busca-info');
+  if(info) info.textContent=q&&itens.length?(vis?vis+' de '+itens.length+' categorias (o total abaixo considera todas)':'Nenhuma categoria encontrada.'):'';
 }
 
 function obCalcCustosTotal(){
@@ -484,6 +536,8 @@ function obFechar(){
   document.getElementById('ob-freq').value='';
   document.getElementById('ob-carencia').value='0';
   if(document.getElementById('ob-custos-json')) document.getElementById('ob-custos-json').value='{}';
+  if(document.getElementById('ob-custos-sem-json')) document.getElementById('ob-custos-sem-json').value='{}';
+  const cb=document.getElementById('ob-custos-busca'); if(cb) cb.value='';
   obMudarAba('geral');
 }
 function obEditar(o){
@@ -518,8 +572,12 @@ function obEditar(o){
     const custos={};
     o.custos_previstos.forEach(c=>custos[c.categoria_nibo_id]=c.valor_previsto);
     document.getElementById('ob-custos-json').value=JSON.stringify(custos);
+    const sem={};
+    o.custos_previstos.forEach(c=>{ if(c.semana_inicio||c.semana_fim) sem[c.categoria_nibo_id]=[c.semana_inicio||'',c.semana_fim||'']; });
+    document.getElementById('ob-custos-sem-json').value=JSON.stringify(sem);
   } else {
     document.getElementById('ob-custos-json').value='{}';
+    document.getElementById('ob-custos-sem-json').value='{}';
   }
   
   obSimularParcelas();
@@ -552,6 +610,17 @@ function obSalvar(){
     if(val>0) custos[inp.dataset.catId]=val;
   });
   
+  const semanas=obColetaSemanas(), NS=obTotalSemanas();
+  for(const k of Object.keys(semanas)){
+    const [a,b]=semanas[k];
+    if(!custos[k]) { delete semanas[k]; continue; }   // sem valor, janela não se aplica
+    if(a>b || (NS && b>NS)){
+      const e=document.getElementById('ob-err');
+      const nome=(document.querySelector('#ob-custos-list input[data-cat-id="'+k+'"]')?.closest('.ob-custo-item')?.querySelector('label')?.textContent||'categoria').trim();
+      e.textContent='Semanas inválidas em "'+nome+'": use de 1 até '+(NS||'N')+', com início menor ou igual ao fim.';
+      e.style.display='block'; obMudarAba('custos'); return;
+    }
+  }
   const p=new URLSearchParams({id,
     codigo:document.getElementById('ob-codigo').value.trim().toUpperCase(),
     nome:document.getElementById('ob-nome').value.trim(),
@@ -570,7 +639,8 @@ function obSalvar(){
     numero_parcelas:document.getElementById('ob-nparcelas').value,
     frequencia_parcelas:document.getElementById('ob-freq').value,
     carencia_meses:document.getElementById('ob-carencia').value,
-    custos_previstos:JSON.stringify(custos)
+    custos_previstos:JSON.stringify(custos),
+    custos_semanas:JSON.stringify(semanas)
   });
   fetch(url,{method:'POST',body:p}).then(r=>r.json()).then(res=>{
     if(!res.ok){const e=document.getElementById('ob-err');e.textContent=res.error||'Erro';e.style.display='block';return;}

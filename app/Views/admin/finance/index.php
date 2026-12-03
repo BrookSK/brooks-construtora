@@ -166,9 +166,11 @@
                     <div class="d-flex align-items-center gap-2 mb-1 text-primary">
                         <i class="bi bi-wallet2 fs-5"></i>
                         <span class="small text-uppercase fw-semibold" style="letter-spacing:.5px;">Tenho hoje</span>
+                        <button type="button" id="btnEditSaldo" class="btn btn-sm btn-link text-primary p-0 ms-auto" title="Editar saldo (o Nibo mostra com até 24h de atraso)" onclick="saldoAbrirEdicao()"><i class="bi bi-pencil-fill"></i></button>
                     </div>
                     <div class="fs-3 fw-bold text-primary" id="cardBalance">—</div>
-                    <div class="small text-muted">Saldo somado das contas</div>
+                    <div class="small text-muted" id="cardBalanceNote">Saldo somado das contas</div>
+                    <div id="saldoEditor" class="d-none mt-2 border-top pt-2"></div>
                 </div>
             </div>
         </div>
@@ -226,6 +228,7 @@
         <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-contas" type="button"><i class="bi bi-list-columns-reverse"></i> Contas a Pagar e Receber</button></li>
         <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-detalhe" type="button"><i class="bi bi-table"></i> Detalhado</button></li>
         <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-diag" type="button"><i class="bi bi-bug"></i> Diagnóstico</button></li>
+        <li class="nav-item ms-auto" role="presentation"><button class="nav-link text-primary" type="button" id="btnContabilidade" onclick="contabilidadeAbrir()"><i class="bi bi-clipboard-data"></i> Resumo contabilidade</button></li>
     </ul>
 
     <div class="tab-content">
@@ -254,12 +257,12 @@
                             <tr class="text-uppercase text-muted" style="font-size:.68rem; letter-spacing:.3px;">
                                 <th class="text-nowrap">Vencimento</th>
                                 <th class="text-nowrap">Previsto inicial</th>
-                                <th class="text-nowrap">Postergado p/</th>
+                                <th class="text-nowrap">Previsão atual</th>
                                 <th class="text-nowrap">Dias venc.</th>
-                                <th>Quem</th><th>Descrição</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th>
+                                <th>Quem</th><th>Descrição</th><th>Centro de custo</th><th>Categoria</th><th class="text-end">Quanto</th><th>Aprovação</th>
                             </tr>
                         </thead>
-                        <tbody id="overdueList"><tr><td colspan="9" class="text-center text-muted py-3">—</td></tr></tbody>
+                        <tbody id="overdueList"><tr><td colspan="10" class="text-center text-muted py-3">—</td></tr></tbody>
                     </table>
                 </div>
             </div>
@@ -546,6 +549,9 @@
     </div>
 </div>
 
+<!-- Tooltip financeiro (posicionado por JS) -->
+<div class="fin-tip" id="finTip"></div>
+
 <!-- Modal de detalhamento (lançamentos que compõem o ponto do gráfico) -->
 <div class="modal fade" id="drillModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -564,9 +570,9 @@
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light" style="position:sticky;top:0;">
                             <tr>
-                                <th>Data</th><th>Tipo</th><th>Fornecedor / Cliente</th>
+                                <th>Vencimento</th><th>Previsão</th><th>Tipo</th><th>Fornecedor / Cliente</th>
                                 <th>Descrição</th><th>Centro de custo</th><th>Categoria</th>
-                                <th class="text-end">Valor</th><th>Situação</th>
+                                <th class="text-end">Valor</th><th>Situação</th><th>Aprovação</th>
                             </tr>
                         </thead>
                         <tbody id="drillBody"></tbody>
@@ -575,6 +581,55 @@
             </div>
             <div class="modal-footer justify-content-between">
                 <span class="small text-muted">Clique em outra barra do gráfico para ver outro período.</span>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: histórico de postergações de um lançamento -->
+<div class="modal fade" id="histModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clock-history text-primary"></i> Histórico de alterações</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="histBody"><div class="text-center text-muted py-4">Carregando…</div></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: resumo para a contabilidade -->
+<div class="modal fade" id="contabModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clipboard-data text-primary"></i> Resumo para Contabilidade</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 align-items-end mb-3">
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1">De</label><input type="date" id="ctbDe" class="form-control form-control-sm"></div>
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1">Até</label><input type="date" id="ctbAte" class="form-control form-control-sm"></div>
+                    <div class="col-6 col-md-2"><label class="form-label small mb-1 d-block">&nbsp;</label>
+                        <div class="form-check form-switch pt-1"><input class="form-check-input" type="checkbox" id="ctbSoNaoComun"><label class="form-check-label small" for="ctbSoNaoComun">Só não comunicados</label></div>
+                    </div>
+                    <div class="col-auto"><button class="btn btn-sm btn-primary" onclick="contabilidadeCarregar()"><i class="bi bi-search"></i> Buscar</button></div>
+                </div>
+                <div id="contabResultado"></div>
+                <div class="d-none" id="contabTextoWrap">
+                    <hr>
+                    <label class="form-label small mb-1"><i class="bi bi-clipboard"></i> Texto copiável</label>
+                    <textarea id="contabTexto" class="form-control font-monospace small" rows="14" readonly></textarea>
+                </div>
+            </div>
+            <div class="modal-footer gap-2">
+                <button class="btn btn-sm btn-success d-none" id="btnContabCopiar" onclick="contabilidadeCopiar()"><i class="bi bi-clipboard-check"></i> Copiar</button>
+                <button class="btn btn-sm btn-warning d-none" id="btnContabMarcar" onclick="contabilidadeMarcar()"><i class="bi bi-check2-circle"></i> Marcar como comunicado</button>
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
             </div>
         </div>
@@ -597,6 +652,15 @@
 /* Linhas com data postergada — fundo roxo claro (cobre o bg das células do Bootstrap) */
 tr.row-postponed > td { background-color:#efe6fb !important; }
 tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
+/* Linhas aprovadas — fundo verde muito suave */
+tr.row-approved > td { background-color:#f0fdf4 !important; }
+tr.row-approved:hover > td { background-color:#dcfce7 !important; }
+/* Override de data — badge azul */
+.badge-override { background:#2563eb; color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; cursor:pointer; }
+/* Tooltip financeiro simples */
+.fin-tip { position:fixed; background:#1e293b; color:#f8fafc; font-size:12px; padding:8px 12px; border-radius:8px;
+           max-width:360px; white-space:pre-wrap; line-height:1.5; z-index:9999; pointer-events:none;
+           box-shadow:0 4px 20px rgba(0,0,0,.35); display:none; }
 </style>
 
 <script>
@@ -817,9 +881,96 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         el(hiddenId).value = opt ? (opt.id || opt.name) : '__none__'; // __none__ = nada encontrado
     }
 
+    // ── Saldo editável ("Tenho hoje") ─────────────────────────────────
+    // O Nibo mostra o saldo das contas com até 24h de atraso. O usuário pode informar o saldo atual;
+    // ele substitui o do Nibo no card e no fluxo (aba Detalhe) até ser removido. Não altera o Nibo.
+    let saldoInfo = {};
+    function effectiveBalance() {
+        const base = Number(state.totals.balance) || 0;
+        if (currentCompany !== 'completo') {
+            const m = saldoInfo[currentCompany] && saldoInfo[currentCompany].manual;
+            return m ? Number(m.valor) : base;
+        }
+        let v = base;
+        Object.keys(saldoInfo).forEach(k => { const i = saldoInfo[k]; if (i && i.manual) v += Number(i.manual.valor) - Number(i.nibo || 0); });
+        return v;
+    }
+    function saldoEscopo() { return currentCompany === 'completo' ? Object.keys(saldoInfo) : [currentCompany]; }
+    function renderSaldoNote() {
+        const note = el('cardBalanceNote'); if (!note) return;
+        const ajustes = saldoEscopo().map(k => ({ k, i: saldoInfo[k] })).filter(x => x.i && x.i.manual);
+        if (!ajustes.length) { note.innerHTML = 'Saldo somado das contas'; return; }
+        note.innerHTML = ajustes.map(x => {
+            const em = new Date(String(x.i.manual.em).replace(' ', 'T')).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+            return '<div><i class="bi bi-pencil-fill"></i> ' + (currentCompany === 'completo' ? esc(x.i.label) + ': ' : 'Ajustado manualmente · ') + 'em ' + em + ' · Nibo: ' + fmtMoneyFull(x.i.nibo) + '</div>';
+        }).join('');
+    }
+    async function saldoCarregar() {
+        try {
+            const r = await (await fetch('/admin/finance/saldo')).json();
+            if (r.ok) { saldoInfo = r.companies || {}; if (!el('dashboard').classList.contains('d-none')) refresh(); }
+        } catch (e) { /* mantém o saldo do Nibo */ }
+    }
+    function saldoAbrirEdicao() {
+        const box = el('saldoEditor');
+        if (!box.classList.contains('d-none')) { box.classList.add('d-none'); return; }
+        const cs = saldoEscopo();
+        if (!cs.length) { showError('Dados de saldo ainda não carregados.'); return; }
+        box.innerHTML = cs.map(k => {
+            const i = saldoInfo[k] || { label: k, nibo: 0, manual: null };
+            const atual = i.manual ? i.manual.valor : i.nibo;
+            return '<div class="mb-2"><label class="form-label small mb-1">' + esc(i.label || k) + ' <span class="text-muted">(Nibo: ' + fmtMoneyFull(i.nibo) + ')</span></label>'
+                 + '<div class="input-group input-group-sm"><span class="input-group-text">R$</span>'
+                 + '<input type="text" inputmode="decimal" class="form-control" data-saldo-co="' + esc(k) + '" value="' + String(Number(atual).toFixed(2)).replace('.', ',') + '">'
+                 + (i.manual ? '<button class="btn btn-outline-secondary" type="button" title="Voltar a usar o saldo do Nibo" onclick="saldoSalvar(\'' + esc(k) + '\', true)">Usar Nibo</button>' : '')
+                 + '</div></div>';
+        }).join('')
+        + '<div class="d-flex gap-2"><button class="btn btn-sm btn-primary" type="button" onclick="saldoSalvarTodos()">Salvar</button>'
+        + '<button class="btn btn-sm btn-light" type="button" onclick="saldoFechar()">Cancelar</button></div>';
+        box.classList.remove('d-none');
+        const first = box.querySelector('input'); if (first) { first.focus(); first.select(); }
+    }
+    function saldoParse(t) {
+        let v = String(t || '').replace(/[^\d,.\-]/g, '');
+        if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+        const n = parseFloat(v);
+        return isNaN(n) ? null : n;
+    }
+    async function saldoSalvar(company, remover) {
+        let body = new URLSearchParams({ company });
+        if (remover) body.set('valor', '');
+        else {
+            const inp = document.querySelector('[data-saldo-co="' + company + '"]');
+            const n = saldoParse(inp && inp.value);
+            if (n === null) { showError('Valor inválido.'); return false; }
+            body.set('valor', n.toFixed(2));
+        }
+        try {
+            const r = await (await fetch('/admin/finance/saldo/salvar', { method: 'POST', body })).json();
+            if (!r.ok) { showError(r.error || 'Não foi possível salvar o saldo.'); return false; }
+            if (remover) { el('saldoEditor').classList.add('d-none'); await saldoCarregar(); }
+            return true;
+        } catch (e) { showError('Falha de conexão ao salvar o saldo.'); return false; }
+    }
+    async function saldoSalvarTodos() {
+        for (const k of saldoEscopo()) {
+            const i = saldoInfo[k]; const inp = document.querySelector('[data-saldo-co="' + k + '"]');
+            if (!inp) continue;
+            const n = saldoParse(inp.value);
+            const atual = i && i.manual ? Number(i.manual.valor) : Number(i ? i.nibo : 0);
+            if (n !== null && Math.abs(n - atual) < 0.005) continue;   // não mudou
+            if (!(await saldoSalvar(k, false))) return;
+        }
+        el('saldoEditor').classList.add('d-none');
+        await saldoCarregar();
+    }
+    window.saldoAbrirEdicao = saldoAbrirEdicao; window.saldoSalvar = saldoSalvar; window.saldoSalvarTodos = saldoSalvarTodos;
+    window.saldoFechar = () => el('saldoEditor').classList.add('d-none');
+
     // ── Cards de resumo ───────────────────────────────────────────────
     function renderCards(fpay, frec) {
-        const balance = Number(state.totals.balance) || 0;
+        const balance = effectiveBalance();
+        renderSaldoNote();
         const toPay = sum(fpay);
         const toReceive = sum(frec);
         const left = balance + toReceive - toPay;
@@ -830,6 +981,8 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         el('cardPay').textContent = fmtMoneyFull(toPay);
         el('cardPayCount').textContent = fpay.length;
         el('cardLeft').textContent = fmtMoneyFull(left);
+        // Adiciona tooltips nos cards
+        renderCardsWithTips(fpay, frec, state.accounts);
 
         // Cor do "vai sobrar"
         const wrap = el('cardLeftWrap'), head = el('cardLeftHead'), val = el('cardLeft');
@@ -886,7 +1039,7 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
             // Dias vencidos SEMPRE pela data de VENCIMENTO (fixa)
             const dias = venc ? Math.round((today - venc) / 86400000) : 0;
             const changed = !!r.date_changed;
-            const nChanges = (r.date_history || []).length;
+            const nChanges = (r.date_history || []).length + (r.forecast_override ? 1 : 0);
             // Previsto inicial e postergado (previsto atual)
             const previstoInicial = r.original_forecast_date || r.forecast_date || r.due_date;
             const postergado = changed
@@ -894,24 +1047,26 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
                     + ' <i class="bi bi-arrow-repeat" style="color:#6f42c1;" title="Previsto postergado"></i>'
                     + ' <span class="badge" style="background-color:#6f42c1;" title="Postergado ' + nChanges + ' vez(es)">' + nChanges + 'x</span>'
                 : '<span class="text-muted">—</span>';
-            const rowClass = 'overdue-row' + (changed ? ' row-postponed' : '');
-            const valColor = changed ? '#6f42c1' : '#c05600';
+            const rowApproved = !!r._approved;
+            const rowClass = 'overdue-row' + (rowApproved ? ' row-approved' : (changed ? ' row-postponed' : ''));
+            const valColor = rowApproved ? '#198754' : (changed ? '#6f42c1' : '#c05600');
             const isRateado = r._rateado === true;
-            const rateadoBadge = isRateado 
+            const rateadoBadge = isRateado
                 ? ' <span class="badge bg-info" style="font-size:9px">RATEADO</span>'
                 : '';
             return '<tr class="' + rowClass + '" data-id="' + esc(r.id||'') + '" style="cursor:pointer;">'
                 + '<td class="text-nowrap">' + dateLabel(r.due_date) + '</td>'
                 + '<td class="text-nowrap">' + dateLabel(previstoInicial) + '</td>'
-                + '<td class="text-nowrap">' + postergado + '</td>'
+                + '<td class="text-nowrap">' + overrideCell(r) + '</td>'
                 + '<td><span class="badge bg-danger">' + dias + ' d</span></td>'
                 + '<td>' + esc(r.contact_name) + rateadoBadge + '</td>'
-                + '<td style="min-width:220px; white-space:normal; word-break:break-word;">' + esc(r.description) + '</td>'
-                + '<td>' + (r.cost_centers && r.cost_centers.length > 1 
+                + '<td style="min-width:220px; white-space:normal; word-break:break-word;">' + esc(r.description) + dateHistoryHtml(r) + '</td>'
+                + '<td>' + (r.cost_centers && r.cost_centers.length > 1
                     ? `${esc(r.cost_center || '—')} <a href="#" onclick="showRateioModal(event, '${r.id}')" style="text-decoration:none" title="Ver distribuição"><i class="bi bi-pie-chart-fill text-primary"></i></a>`
                     : esc(r.cost_center || '—')) + '</td>'
                 + '<td>' + esc(r.category || '—') + '</td>'
-                + '<td class="text-end fw-semibold" style="color:' + valColor + ';">' + fmtMoneyFull(r.value) + '</td></tr>';
+                + '<td class="text-end fw-semibold" style="color:' + valColor + ';" data-fin-tip="' + esc(fmtMoneyFull(r.value) + '\nVencimento: ' + (r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '\nSituação: ' + r.status) + '">' + fmtMoneyFull(r.value) + '</td>'
+                + '<td>' + approvalCell(r) + '</td></tr>';
         }).join('');
     }
 
@@ -920,28 +1075,31 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         const rows = items.slice().sort((a,b) => (parseDate(a.due_date)||0) - (parseDate(b.due_date)||0));
         el(totalId).textContent = fmtMoneyFull(sum(rows));
         const tb = el(tbodyId);
-        if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Nada no período.</td></tr>'; return; }
+        if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Nada no período.</td></tr>'; return; }
         tb.innerHTML = rows.map(r => {
             const changed = !!r.date_changed;
-            const rowClass = changed ? ' class="row-postponed"' : '';
+            const hasOverride = !!r.forecast_override;
+            const rowApproved = !!r._approved;
+            const rowClass = rowApproved ? ' class="row-approved"' : (changed ? ' class="row-postponed"' : '');
             const mark = changed ? ' <i class="bi bi-arrow-repeat" style="color:#6f42c1;" title="Data postergada"></i>' : '';
-            
-            // NOVO: Indicador de rateio por centro de custo
             const isRateado = r._rateado === true;
             const hasRateio = r.cost_centers && r.cost_centers.length > 1;
-            const rateadoBadge = isRateado 
+            const rateadoBadge = isRateado
                 ? ' <span class="badge bg-info" style="font-size:9px" title="Valor rateado entre múltiplos centros de custo">RATEADO</span>'
                 : '';
-            const ccDisplay = hasRateio 
+            const ccDisplay = hasRateio
                 ? `${esc(r.cost_center || '—')} <a href="#" onclick="showRateioModal(event, '${r.id}')" style="text-decoration:none" title="Ver distribuição"><i class="bi bi-pie-chart-fill text-primary"></i></a>`
                 : esc(r.cost_center || '—');
-            
-            return '<tr' + rowClass + '><td>' + dateLabel(r.due_date) + mark + '</td>'
+            const dueTip = 'Vencimento (fixo Nibo): ' + (r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '\nPrevisão atual: ' + (r.forecast_date ? new Date(r.forecast_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + (hasOverride ? '\n(ajustado manualmente)' : '');
+            return '<tr' + rowClass + '>'
+                + '<td data-fin-tip="' + esc(dueTip) + '">' + dateLabel(r.due_date) + mark + '</td>'
+                + '<td>' + overrideCell(r) + '</td>'
                 + '<td>' + esc(r.contact_name && r.contact_name !== '—' ? r.contact_name : (r.description||'—')) + rateadoBadge + '</td>'
                 + '<td>' + ccDisplay + '</td>'
                 + '<td>' + esc(r.category || '—') + '</td>'
-                + '<td class="text-end fw-semibold ' + valClass + '">' + fmtMoneyFull(r.value) + '</td>'
-                + '<td>' + statusBadge(r.status) + '</td></tr>';
+                + '<td class="text-end fw-semibold ' + valClass + '" data-fin-tip="' + esc(esc(r.contact_name || r.description || '?') + '\n' + fmtMoneyFull(r.value) + '\nSituação: ' + r.status) + '">' + fmtMoneyFull(r.value) + '</td>'
+                + '<td>' + statusBadge(r.status) + '</td>'
+                + '<td>' + approvalCell(r) + '</td></tr>';
         }).join('');
     }
 
@@ -1011,17 +1169,294 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
     // Monta o texto do histórico de mudanças de data de um lançamento
     function dateHistoryHtml(r) {
         const hist = r.date_history || [];
-        if (!hist.length) return '';
-        const parts = hist.map(h => {
+        const hasOverride = !!r.forecast_override;
+        const allHist = hist.slice();
+        // Injeta override manual no visual inline
+        if (hasOverride && (!allHist.length || allHist[allHist.length-1].to !== r.forecast_override)) {
+            allHist.push({ from: r.previous_forecast_date || r.due_date, to: r.forecast_override, at: null, origem: 'manual', note: r.forecast_override_note });
+        }
+        if (!allHist.length) return '';
+        const parts = allHist.map(h => {
             const from = h.from ? new Date(h.from+'T00:00:00').toLocaleDateString('pt-BR') : '?';
             const to = h.to ? new Date(h.to+'T00:00:00').toLocaleDateString('pt-BR') : '?';
             const at = h.at ? ' <span class="text-muted">(' + new Date(String(h.at).replace(' ','T')).toLocaleDateString('pt-BR') + ')</span>' : '';
-            return '<div><i class="bi bi-arrow-right-short"></i> ' + from + ' → <strong>' + to + '</strong>' + at + '</div>';
+            const badge = h.origem === 'manual' ? ' <span class="badge-override">manual</span>' : '';
+            return '<div><i class="bi bi-arrow-right-short"></i> ' + from + ' → <strong>' + to + '</strong>' + at + badge + '</div>';
         }).join('');
         return '<div class="small mt-1" style="color:#6f42c1;"><i class="bi bi-clock-history"></i> Mudanças de data:' + parts + '</div>';
     }
 
-    function renderDrill(search) {
+    // ── Override interno de forecast_date ────────────────────────────
+    // O usuário altera manualmente a data prevista; a alteração fica no banco e é
+    // aplicada pelo servidor sobre o snapshot antes de retornar o payload.
+    window.overrideEditar = async function(scheduleId, company, currentForecast) {
+        const novaData = prompt(
+            'Nova data prevista de pagamento (AAAA-MM-DD).\nDeixe em branco para remover o ajuste e voltar ao Nibo.\nData atual: ' + (currentForecast || '—'),
+            currentForecast ? currentForecast.slice(0,10) : ''
+        );
+        if (novaData === null) return; // cancelou
+        const nota = novaData ? (prompt('Motivo da alteração (opcional):') || '') : '';
+        const co = company || currentCompany;
+        try {
+            const r = await (await fetch('/admin/finance/override/salvar', {
+                method: 'POST',
+                body: new URLSearchParams({ company: co, schedule_id: scheduleId, forecast_date: novaData.trim(), note: nota })
+            })).json();
+            if (!r.ok) { showError(r.error || 'Não foi possível salvar. As migrations 061/062 foram executadas?'); return; }
+            clearCache(co); clearCache('completo');
+            await loadData(true); saldoCarregar();
+        } catch(e) { showError('Falha de conexão.'); }
+    };
+
+    // ── Histórico completo de postergações (modal) ────────────────────
+    let histModal = null;
+    window.overrideHistorico = async function(scheduleId, company, r) {
+        if (!histModal) histModal = new bootstrap.Modal(el('histModal'));
+        el('histBody').innerHTML = '<div class="text-center text-muted py-4">Carregando…</div>';
+        histModal.show();
+        const co = company || currentCompany;
+        let dbHist = [];
+        try {
+            const res = await (await fetch('/admin/finance/override/historico?company=' + encodeURIComponent(co) + '&schedule_id=' + encodeURIComponent(scheduleId))).json();
+            dbHist = res.historico || [];
+        } catch(e) {}
+        // Mescla com o histórico que veio no snapshot (origem='nibo', não persistido no banco)
+        const snapHist = (r && r.date_history) ? r.date_history.map(h => ({ from_date: h.from, to_date: h.to, created_at: h.at, origem: 'nibo', note: null, created_by_name: null })) : [];
+        const all = [...snapHist, ...dbHist].sort((a,b) => (a.created_at||'').localeCompare(b.created_at||''));
+        const ftDate = s => s ? new Date(s.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+        const ftDtHr = s => s ? new Date(String(s).replace(' ','T')).toLocaleString('pt-BR') : '—';
+        if (!all.length) {
+            el('histBody').innerHTML = '<p class="text-muted text-center py-4">Nenhuma alteração registrada.</p>';
+            return;
+        }
+        const rows = all.map(h => {
+            const origemBadge = h.origem === 'manual'
+                ? '<span class="badge bg-primary">Painel</span>'
+                : '<span class="badge" style="background:#6f42c1">Nibo (sync)</span>';
+            return '<tr>'
+                + '<td>' + esc(ftDtHr(h.created_at)) + '</td>'
+                + '<td>' + esc(ftDate(h.from_date)) + '</td>'
+                + '<td><i class="bi bi-arrow-right-short"></i> <strong>' + esc(ftDate(h.to_date)) + '</strong></td>'
+                + '<td>' + origemBadge + '</td>'
+                + '<td>' + esc(h.created_by_name || '—') + '</td>'
+                + '<td>' + esc(h.note || '—') + '</td></tr>';
+        }).join('');
+        el('histBody').innerHTML = '<p class="small text-muted mb-2">Vencimento (fixo Nibo): <strong>' + esc(r && r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '</strong></p>'
+            + '<table class="table table-sm table-hover"><thead class="table-light"><tr><th>Alterado em</th><th>Prev. anterior</th><th>Nova previsão</th><th>Origem</th><th>Responsável</th><th>Observação</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    };
+
+    // ── Aprovação de pagamento ────────────────────────────────────────
+    window.flagToggle = async function(scheduleId, company, currentApproved) {
+        const action = currentApproved ? 'remove' : 'approve';
+        const nota = !currentApproved ? (prompt('Observação sobre a aprovação (opcional):') || '') : '';
+        if (currentApproved && !confirm('Remover a aprovação deste pagamento?')) return;
+        try {
+            const r = await (await fetch('/admin/finance/flag/salvar', {
+                method: 'POST',
+                body: new URLSearchParams({ company: company || currentCompany, schedule_id: scheduleId, action, note: nota })
+            })).json();
+            if (!r.ok) { showError(r.error || 'Não foi possível salvar. A migration 063 foi executada?'); return; }
+            clearCache(company || currentCompany); clearCache('completo');
+            await loadData(true);
+        } catch(e) { showError('Falha de conexão.'); }
+    };
+
+    function approvalCell(r) {
+        const co = r.company || currentCompany;
+        const sid = r.id || '';
+        if (r._approved) {
+            const em = r._approved_at ? new Date(String(r._approved_at).replace(' ','T')).toLocaleString('pt-BR') : '';
+            return '<span class="badge bg-success" title="Aprovado por ' + esc(r._approved_by || '?') + (em ? ' em ' + em : '') + '" style="cursor:pointer" onclick="flagToggle(\'' + esc(sid) + '\',\'' + esc(co) + '\',true)">'
+                + '<i class="bi bi-check2-circle"></i> Aprovado</span>';
+        }
+        return '<button class="btn btn-sm btn-outline-success py-0" style="font-size:11px" onclick="flagToggle(\'' + esc(sid) + '\',\'' + esc(co) + '\',false)">'
+            + '<i class="bi bi-circle"></i> Aprovar</button>';
+    }
+
+    function overrideCell(r) {
+        const co = r.company || currentCompany;
+        const sid = r.id || '';
+        const cur = r.forecast_date || r.due_date || '';
+        const btn = '<button class="btn btn-sm btn-link p-0 ms-1" style="font-size:11px;color:#2563eb" title="Alterar data prevista" onclick="overrideEditar(\'' + esc(sid) + '\',\'' + esc(co) + '\',\'' + esc(cur) + '\')"><i class="bi bi-pencil-fill"></i></button>'
+            + '<button class="btn btn-sm btn-link p-0 ms-1" style="font-size:11px;color:#6f42c1" title="Histórico de alterações" onclick="overrideHistorico(\'' + esc(sid) + '\',\'' + esc(co) + '\',' + JSON.stringify(r) + ')"><i class="bi bi-clock-history"></i></button>';
+        const hasOverride = !!r.forecast_override;
+        const prevDate = r.due_date !== r.original_forecast_date ? (r.original_forecast_date || r.due_date) : null;
+        const prevHtml = prevDate ? '<div class="small text-muted text-decoration-line-through">' + esc(new Date(prevDate.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR')) + '</div>' : '';
+        const curHtml = '<span class="' + (hasOverride ? 'badge-override' : (r.date_changed ? 'fw-semibold' : '')) + '">'
+            + esc(new Date(cur.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR')) + '</span>';
+        return prevHtml + curHtml + btn;
+    }
+
+    // ── Contabilidade: resumo de alterações ───────────────────────────
+    let _ctbPostergs = [], _ctbFlags = [], contabModal = null;
+    window.contabilidadeAbrir = function() {
+        if (!contabModal) contabModal = new bootstrap.Modal(el('contabModal'));
+        const today = new Date().toISOString().slice(0,10);
+        const firstDay = today.slice(0,8) + '01';
+        if (!el('ctbDe').value) el('ctbDe').value = firstDay;
+        if (!el('ctbAte').value) el('ctbAte').value = today;
+        contabModal.show();
+        contabilidadeCarregar();
+    };
+    window.contabilidadeCarregar = async function() {
+        el('contabResultado').innerHTML = '<div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> Carregando…</div>';
+        el('contabTextoWrap').classList.add('d-none');
+        el('btnContabCopiar').classList.add('d-none');
+        el('btnContabMarcar').classList.add('d-none');
+        const co = currentCompany;
+        const de = el('ctbDe').value || '';
+        const ate = el('ctbAte').value || '';
+        const apenasNC = el('ctbSoNaoComun').checked ? '1' : '0';
+        try {
+            const res = await (await fetch('/admin/finance/contabilidade/lista?company=' + encodeURIComponent(co) + '&de=' + de + '&ate=' + ate + '&apenas_nao_comunicados=' + apenasNC)).json();
+            _ctbPostergs = res.postergacoes || [];
+            _ctbFlags = res.flags || [];
+            if (!_ctbPostergs.length && !_ctbFlags.length) {
+                el('contabResultado').innerHTML = '<p class="text-muted text-center py-4">Nenhuma alteração encontrada no período.</p>'; return;
+            }
+            const ftDate = s => s ? new Date(s.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+            const ftDtHr = s => s ? new Date(String(s).replace(' ','T')).toLocaleString('pt-BR') : '—';
+            let html = '';
+            if (_ctbPostergs.length) {
+                html += '<h6 class="fw-semibold mb-2"><i class="bi bi-arrow-repeat text-primary"></i> Alterações de data prevista (' + _ctbPostergs.length + ')</h6>';
+                html += '<table class="table table-sm table-hover mb-3"><thead class="table-light"><tr><th>Empresa</th><th>Lançamento (ID)</th><th>Prev. anterior</th><th>Nova previsão</th><th>Origem</th><th>Responsável</th><th>Observação</th><th>Alterado em</th><th>Comunicado</th></tr></thead><tbody>';
+                html += _ctbPostergs.map(p => '<tr><td>' + esc(p.company) + '</td><td><small class="font-monospace">' + esc(p.schedule_id.slice(-12)) + '</small></td><td>' + esc(ftDate(p.from_date)) + '</td><td class="fw-semibold">' + esc(ftDate(p.to_date)) + '</td><td>'
+                    + (p.origem === 'manual' ? '<span class="badge bg-primary">Painel</span>' : '<span class="badge" style="background:#6f42c1">Nibo</span>') + '</td>'
+                    + '<td>' + esc(p.created_by_name || '—') + '</td><td>' + esc(p.note || '—') + '</td><td>' + esc(ftDtHr(p.created_at)) + '</td>'
+                    + '<td>' + (p.comunicado ? '<span class="badge bg-success">Sim</span>' : '<span class="badge bg-warning text-dark">Não</span>') + '</td></tr>').join('');
+                html += '</tbody></table>';
+            }
+            if (_ctbFlags.length) {
+                html += '<h6 class="fw-semibold mb-2"><i class="bi bi-check2-circle text-success"></i> Aprovações de pagamento (' + _ctbFlags.length + ')</h6>';
+                html += '<table class="table table-sm table-hover mb-3"><thead class="table-light"><tr><th>Empresa</th><th>Lançamento (ID)</th><th>Ação</th><th>Responsável</th><th>Observação</th><th>Registrado em</th></tr></thead><tbody>';
+                html += _ctbFlags.map(f => '<tr><td>' + esc(f.company) + '</td><td><small class="font-monospace">' + esc(f.schedule_id.slice(-12)) + '</small></td>'
+                    + '<td>' + (f.removed_at ? '<span class="badge bg-secondary">Aprovação removida por ' + esc(f.removed_by_name || '?') + '</span>' : '<span class="badge bg-success">Aprovado</span>') + '</td>'
+                    + '<td>' + esc(f.created_by_name || '—') + '</td><td>' + esc(f.note || '—') + '</td><td>' + esc(ftDtHr(f.created_at)) + '</td></tr>').join('');
+                html += '</tbody></table>';
+            }
+            el('contabResultado').innerHTML = html;
+            contabilidadeGerarTexto();
+            el('contabTextoWrap').classList.remove('d-none');
+            el('btnContabCopiar').classList.remove('d-none');
+            const naoComun = _ctbPostergs.filter(p => !p.comunicado).length;
+            if (naoComun > 0) el('btnContabMarcar').classList.remove('d-none');
+        } catch(e) { el('contabResultado').innerHTML = '<p class="text-danger text-center py-4">Erro ao carregar: ' + esc(String(e)) + '</p>'; }
+    };
+    function contabilidadeGerarTexto() {
+        const ftDate = s => s ? new Date(s.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+        const ftDtHr = s => s ? new Date(String(s).replace(' ','T')).toLocaleString('pt-BR') : '—';
+        const hoje = new Date().toLocaleDateString('pt-BR');
+        let txt = 'Alterações financeiras realizadas no painel em ' + hoje + ':\n';
+        txt += '(As alterações abaixo são internas e precisam ser replicadas no Nibo pela contabilidade quando aplicável)\n\n';
+        _ctbPostergs.forEach(p => {
+            // Tenta localizar o lançamento no state para exibir descrição e valor
+            const all = [...state.payables, ...state.receivables];
+            const lanc = all.find(x => String(x.id) === String(p.schedule_id));
+            if (lanc) txt += 'Lançamento: ' + (lanc.contact_name || lanc.description || p.schedule_id) + ' — ' + fmtMoneyFull(lanc.value) + '\n';
+            else txt += 'Lançamento ID: ...' + p.schedule_id.slice(-12) + '\n';
+            txt += '  Vencimento original: ' + ftDate(lanc ? lanc.due_date : null) + '\n';
+            txt += '  Prev. anterior: ' + ftDate(p.from_date) + '\n';
+            txt += '  Nova previsão: ' + ftDate(p.to_date) + '\n';
+            txt += '  Origem: ' + (p.origem === 'manual' ? 'Alterado manualmente no painel' : 'Importado do Nibo') + '\n';
+            if (p.note) txt += '  Observação: ' + p.note + '\n';
+            if (p.created_by_name) txt += '  Responsável: ' + p.created_by_name + '\n';
+            if (lanc && lanc._approved) txt += '  Status: Pagamento aprovado\n';
+            txt += '\n';
+        });
+        if (_ctbPostergs.length && _ctbFlags.filter(f => !f.removed_at).length) txt += '\n';
+        _ctbFlags.filter(f => !f.removed_at).forEach(f => {
+            const all = [...state.payables, ...state.receivables];
+            const lanc = all.find(x => String(x.id) === String(f.schedule_id));
+            if (lanc) txt += 'Pagamento aprovado: ' + (lanc.contact_name || lanc.description || f.schedule_id) + ' — ' + fmtMoneyFull(lanc.value) + '\n';
+            else txt += 'Pagamento aprovado ID: ...' + f.schedule_id.slice(-12) + '\n';
+            txt += '  Responsável: ' + (f.created_by_name || '—') + '\n';
+            if (f.note) txt += '  Observação: ' + f.note + '\n';
+            txt += '  Registrado em: ' + ftDtHr(f.created_at) + '\n\n';
+        });
+        txt += '---\nGerado em: ' + new Date().toLocaleString('pt-BR');
+        el('contabTexto').value = txt;
+    }
+    window.contabilidadeCopiar = function() {
+        const ta = el('contabTexto'); ta.select();
+        try { document.execCommand('copy'); } catch(e) { navigator.clipboard.writeText(ta.value).catch(()=>{}); }
+        el('btnContabCopiar').textContent = '✓ Copiado!';
+        setTimeout(() => { el('btnContabCopiar').innerHTML = '<i class="bi bi-clipboard-check"></i> Copiar'; }, 2500);
+    };
+    window.contabilidadeMarcar = async function() {
+        const ids = _ctbPostergs.filter(p => !p.comunicado).map(p => p.id);
+        if (!ids.length) return;
+        try {
+            const r = await (await fetch('/admin/finance/contabilidade/comunicar', { method:'POST', body: new URLSearchParams({ ids: JSON.stringify(ids) }) })).json();
+            if (r.ok) { showError = s => {}; contabilidadeCarregar(); }
+        } catch(e) {}
+    };
+
+    // ── Tooltip financeiro (simples, não usa Bootstrap) ───────────────
+    const _ftip = { el: null, vis: false };
+    function finTipShow(html, mx, my) {
+        if (!_ftip.el) _ftip.el = el('finTip');
+        if (!_ftip.el) return;
+        _ftip.el.innerHTML = html;
+        _ftip.el.style.display = 'block';
+        finTipPos(mx, my);
+        _ftip.vis = true;
+    }
+    function finTipHide() {
+        if (_ftip.el) _ftip.el.style.display = 'none';
+        _ftip.vis = false;
+    }
+    function finTipPos(mx, my) {
+        if (!_ftip.el) return;
+        const W = window.innerWidth, H = window.innerHeight;
+        const ew = _ftip.el.offsetWidth || 320, eh = _ftip.el.offsetHeight || 100;
+        let left = mx + 14, top = my + 14;
+        if (left + ew > W - 8) left = mx - ew - 8;
+        if (top + eh > H - 8) top = my - eh - 8;
+        _ftip.el.style.left = Math.max(4, left) + 'px';
+        _ftip.el.style.top  = Math.max(4, top) + 'px';
+    }
+    document.addEventListener('mousemove', e => { if (_ftip.vis) finTipPos(e.clientX, e.clientY); });
+    document.addEventListener('scroll', finTipHide, true);
+    // Delegação: qualquer elemento com data-fin-tip abre o tooltip
+    document.addEventListener('mouseover', e => {
+        const t = e.target && e.target.closest ? e.target.closest('[data-fin-tip]') : null;
+        if (t) finTipShow(t.getAttribute('data-fin-tip'), e.clientX, e.clientY);
+    });
+    document.addEventListener('mouseout', e => {
+        const t = e.target && e.target.closest ? e.target.closest('[data-fin-tip]') : null;
+        if (t) finTipHide();
+    });
+
+    // ── Tooltips nos cards de KPI ─────────────────────────────────────
+    function renderCardsWithTips(fpay, frec, accounts) {
+        const bal = effectiveBalance();
+        const toPay = sum(fpay);
+        const toReceive = sum(frec);
+        const left = bal + toReceive - toPay;
+        // Tooltip "Tenho hoje"
+        let balTip = '<strong>Saldo das contas bancárias</strong>\n';
+        (accounts || state.accounts || []).forEach(a => { balTip += (a.name || a.description || '?') + ': ' + fmtMoneyFull(Number(a.balance||a.value||0)) + '\n'; });
+        if (saldoInfo && Object.keys(saldoInfo).length) {
+            Object.keys(saldoInfo).forEach(k => { const i = saldoInfo[k]; if (i && i.manual) balTip += '\n' + esc(i.label) + ': ajustado manualmente para ' + fmtMoneyFull(i.manual.valor); });
+        }
+        el('cardBalance').setAttribute('data-fin-tip', balTip);
+        // Tooltip "Vou receber"
+        const topRec = frec.slice().sort((a,b)=>b.value-a.value).slice(0,5);
+        let recTip = '<strong>Maiores recebíveis no período</strong>\n';
+        topRec.forEach(r => { recTip += esc(r.contact_name || r.description || '?') + ': ' + fmtMoneyFull(r.value) + '\n'; });
+        if (frec.length > 5) recTip += '…e mais ' + (frec.length-5);
+        el('cardReceive').setAttribute('data-fin-tip', recTip);
+        // Tooltip "Tenho que pagar"
+        const topPay = fpay.slice().sort((a,b)=>b.value-a.value).slice(0,5);
+        let payTip = '<strong>Maiores pagamentos no período</strong>\n';
+        topPay.forEach(r => { payTip += esc(r.contact_name || r.description || '?') + ': ' + fmtMoneyFull(r.value) + '\n'; });
+        if (fpay.length > 5) payTip += '…e mais ' + (fpay.length-5);
+        el('cardPay').setAttribute('data-fin-tip', payTip);
+        // Tooltip "Vai sobrar"
+        el('cardLeft').setAttribute('data-fin-tip', 'Saldo + Receber − Pagar\n= ' + fmtMoneyFull(bal) + ' + ' + fmtMoneyFull(toReceive) + ' − ' + fmtMoneyFull(toPay) + '\n= ' + fmtMoneyFull(left));
+    }
+
+
         let rows = drillItems;
         if (search) {
             const q = search.toLowerCase();
@@ -1044,25 +1479,26 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
                 ? '<span class="badge bg-danger-subtle text-danger">Saída</span>'
                 : '<span class="badge bg-success-subtle text-success">Entrada</span>';
             const changed = !!r.date_changed;
-            const rowClass = changed ? ' class="row-postponed"' : '';
+            const rowApproved = !!r._approved;
+            const rowClass = rowApproved ? ' class="row-approved"' : (changed ? ' class="row-postponed"' : '');
             const curForecast = r.forecast_date || r.due_date;
             const isRateado = r._rateado === true;
-            const rateadoBadge = isRateado 
+            const rateadoBadge = isRateado
                 ? ' <span class="badge bg-info" style="font-size:9px">RATEADO</span>'
                 : '';
-            const dateCell = changed
-                ? '<span class="text-muted text-decoration-line-through">' + dateLabel(r.original_forecast_date) + '</span> <i class="bi bi-arrow-right-short" style="color:#6f42c1;"></i> <strong style="color:#6f42c1;">' + dateLabel(curForecast) + '</strong>'
-                : dateLabel(curForecast);
-            return '<tr' + rowClass + '><td class="text-nowrap">' + dateCell + '</td>'
+            return '<tr' + rowClass + '>'
+                + '<td class="text-nowrap">' + dateLabel(r.due_date) + '</td>'
+                + '<td class="text-nowrap">' + overrideCell(r) + '</td>'
                 + '<td>' + tipo + '</td>'
                 + '<td>' + esc(r.contact_name) + rateadoBadge + '</td>'
                 + '<td style="min-width:260px; white-space:normal; word-break:break-word;">' + esc(r.description) + dateHistoryHtml(r) + '</td>'
-                + '<td>' + (r.cost_centers && r.cost_centers.length > 1 
+                + '<td>' + (r.cost_centers && r.cost_centers.length > 1
                     ? `${esc(r.cost_center)} <a href="#" onclick="showRateioModal(event, '${r.id}')" style="text-decoration:none" title="Ver distribuição"><i class="bi bi-pie-chart-fill text-primary"></i></a>`
                     : esc(r.cost_center)) + '</td>'
                 + '<td>' + esc(r.category) + '</td>'
-                + '<td class="text-end fw-semibold text-nowrap">' + fmtMoneyFull(r.value) + '</td>'
-                + '<td>' + statusBadge(r.status) + '</td></tr>';
+                + '<td class="text-end fw-semibold text-nowrap" data-fin-tip="' + esc(fmtMoneyFull(r.value) + '\nVencimento: ' + (r.due_date ? new Date(r.due_date.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '\nPrevisão: ' + (curForecast ? new Date(curForecast.slice(0,10)+'T00:00:00').toLocaleDateString('pt-BR') : '—') + '\nSituação: ' + r.status) + '">' + fmtMoneyFull(r.value) + '</td>'
+                + '<td>' + statusBadge(r.status) + '</td>'
+                + '<td>' + approvalCell(r) + '</td></tr>';
         }).join('');
     }
 
@@ -1316,23 +1752,23 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         add(frec, 'in', 'inBy'); add(fpay, 'out', 'outBy');
         const incomeNames = new Set(), expenseNames = new Set();
         periods.forEach(p => { Object.keys(map[p.key].inBy).forEach(n=>incomeNames.add(n)); Object.keys(map[p.key].outBy).forEach(n=>expenseNames.add(n)); });
-        let running = Number(state.totals.balance)||0;
+        let running = effectiveBalance();
         periods.forEach(p => { const m=map[p.key]; m.open=running; m.close=running+m.in-m.out; running=m.close; });
 
         let head = '<tr><th>DATA</th>' + periods.map(p=>'<th>'+p.label+'</th>').join('') + '</tr>';
         el('flowHead').innerHTML = head;
         const cols = periods.map(p=>p.key);
         let body = '';
-        body += '<tr class="row-label"><td>SALDO INICIAL</td>' + cols.map(k=>'<td>'+moneyCell(map[k].open)+'</td>').join('') + '</tr>';
-        body += '<tr class="sec-in row-label"><td>TOTAL DE ENTRADAS</td>' + cols.map(k=>'<td>'+moneyCell(map[k].in)+'</td>').join('') + '</tr>';
+        body += '<tr class="row-label"><td>SALDO INICIAL</td>' + cols.map(k=>'<td data-fin-tip="Saldo inicial do período\n= ' + esc(fmtMoneyFull(map[k].open)) + '">' + moneyCell(map[k].open) + '</td>').join('') + '</tr>';
+        body += '<tr class="sec-in row-label"><td>TOTAL DE ENTRADAS</td>' + cols.map(k=>'<td>' + moneyCell(map[k].in) + '</td>').join('') + '</tr>';
         [...incomeNames].sort((a,b)=>a.localeCompare(b)).forEach(name => {
-            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-in">'+moneyCell(map[k].inBy[name]||0)+'</td>').join('') + '</tr>';
+            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-in" data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].inBy[name]||0)) + '">' + moneyCell(map[k].inBy[name]||0) + '</td>').join('') + '</tr>';
         });
-        body += '<tr class="sec-out row-label"><td>TOTAL DE SAÍDAS</td>' + cols.map(k=>'<td>'+moneyCell(map[k].out)+'</td>').join('') + '</tr>';
+        body += '<tr class="sec-out row-label"><td>TOTAL DE SAÍDAS</td>' + cols.map(k=>'<td>' + moneyCell(map[k].out) + '</td>').join('') + '</tr>';
         [...expenseNames].sort((a,b)=>a.localeCompare(b)).forEach(name => {
-            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-out">'+moneyCell(map[k].outBy[name]||0)+'</td>').join('') + '</tr>';
+            body += '<tr class="row-detail"><td>'+esc(name)+'</td>' + cols.map(k=>'<td class="val-out" data-fin-tip="' + esc(name + ': ' + fmtMoneyFull(map[k].outBy[name]||0)) + '">' + moneyCell(map[k].outBy[name]||0) + '</td>').join('') + '</tr>';
         });
-        body += '<tr class="balance-row"><td>SALDO FINAL</td>' + cols.map(k=>{const v=map[k].close; return '<td class="'+(v<0?'text-danger':'')+'">'+moneyCell(v)+'</td>';}).join('') + '</tr>';
+        body += '<tr class="balance-row"><td>SALDO FINAL</td>' + cols.map(k=>{const v=map[k].close; return '<td class="'+(v<0?'text-danger':'')+'" data-fin-tip="Saldo final\n= ' + esc(fmtMoneyFull(map[k].open) + ' + ' + fmtMoneyFull(map[k].in) + ' − ' + fmtMoneyFull(map[k].out) + ' = ' + fmtMoneyFull(v)) + '">' + moneyCell(v) + '</td>';}).join('') + '</tr>';
         el('flowBody').innerHTML = body;
     }
 
@@ -1491,6 +1927,7 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         document.querySelectorAll('.company-tab').forEach(b => b.classList.toggle('active', b.dataset.company === company));
         applyCompanyUI();
         loadData();
+        saldoCarregar();
     }
 
     function setSyncStatus(text) {
@@ -1608,7 +2045,7 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
                 applyData(fin.data);
                 setLastSyncLabel(fin.synced_at, false);
             } else if (currentCompany === 'completo') {
-                loadData(true); // recarrega consolidado do servidor
+                loadData(true); saldoCarregar(); // recarrega consolidado do servidor
             }
             setSyncStatus('Concluído!');
             setTimeout(() => { el('syncStatus').classList.add('d-none'); }, 1200);
@@ -1795,6 +2232,7 @@ tr.row-postponed:hover > td { background-color:#e6d8f7 !important; }
         updateStatusLabel();
         applyCompanyUI();
         loadData();
+        saldoCarregar();
     });
 
     // Injeta um botão de lupa no canto superior direito de cada card e do

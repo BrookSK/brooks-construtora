@@ -788,7 +788,7 @@ function renderAlertasOrcamento(list){
   document.getElementById('po-orc-alertas').innerHTML=list.map((a,ai)=>{
     const proj=a.tipo==='projetado';
     const cor=proj?'var(--po-yellow)':'var(--po-red)';
-    const tOrc='Orçamento acumulado = soma do orçado semanal desta categoria nesta obra, da semana 1 até a semana '+a.semana+' (até '+poDt(a.semana_fim)+').\nOrçado semanal = custo previsto da categoria ÷ nº de semanas da obra (início → fim), dividido igualmente.\nO que não foi gasto numa semana passa para a seguinte.\nValor: '+BRL(a.previsto_acumulado);
+    const tOrc='Orçamento acumulado = soma do orçado semanal desta categoria nesta obra, da semana 1 até a semana '+a.semana+' (até '+poDt(a.semana_fim)+').\nOrçado semanal = custo previsto da categoria ÷ nº de semanas em que ela foi orçada (por padrão todas as semanas da obra; pode ser limitado em Editar obra → Custos Previstos), dividido igualmente.\nO que não foi gasto numa semana passa para a seguinte.\nValor: '+BRL(a.previsto_acumulado);
     const tPago='Pago acumulado = despesas desta categoria nesta obra já pagas no Nibo (pela data real do pagamento), da semana 1 até a semana '+a.semana+'.\nValor: '+BRL(a.gasto_acumulado);
     const tPrev=proj
       ?'Previsto a pagar = despesas programadas ainda NÃO pagas (pela data prevista) até a semana '+a.semana+', mais o que já foi pago com data posterior a esta semana. Quando um lançamento é pago, ele sai daqui e passa a contar em Pago.\nValor: '+BRL(a.comprometido)
@@ -1153,9 +1153,11 @@ function drawCatPeriodo(res){
     const estouroP=proj&&c.saldo_proj<0;
     const sCor=proj?(estouroP?poVerm:c.saldo_proj>0?poVerde:'var(--po-txt2)'):c.saldo===null?'var(--po-txt2)':estouro?poVerm:c.saldo>0?poVerde:'var(--po-txt2)';
     const dupObra=ob=>(d.orcado||[]).filter(x=>x.obra===ob).length>1;
+    const nJan=o=>o.janela?o.janela[1]-o.janela[0]+1:o.semanas;
+    const txtJan=o=>(o.janela&&nJan(o)!==o.semanas)?' (só nas semanas '+o.janela[0]+' a '+o.janela[1]+' da obra)':'';
     const rOrc=(d.orcado||[]).map(o=>({t:o.obra+' · '+o.nome+(dupObra(o.obra)?' ⚠ categoria Nibo ID '+poEsc(String(o.cat_id||'').slice(-8))+' (a obra tem mais de uma categoria com este nome)':''),
-      s:dia?'custo previsto '+BRL(o.custo)+' ÷ '+o.semanas+' semanas = '+BRL(o.por_semana)+' por semana; o dia recebe a parcela diária desta semana'
-           :'custo previsto '+BRL(o.custo)+' ÷ '+o.semanas+' semanas = '+BRL(o.por_semana)+' por semana'+(o.sem_n&&o.sem_n.length?' · semana '+o.sem_n.join(' e ')+' de '+o.semanas+' da obra':''),
+      s:dia?'custo previsto '+BRL(o.custo)+' ÷ '+nJan(o)+' semanas'+txtJan(o)+' = '+BRL(o.por_semana)+' por semana; o dia recebe a parcela diária desta semana'
+           :'custo previsto '+BRL(o.custo)+' ÷ '+nJan(o)+' semanas'+txtJan(o)+' = '+BRL(o.por_semana)+' por semana'+(o.sem_n&&o.sem_n.length?' · semana '+o.sem_n.join(' e ')+' de '+o.semanas+' da obra':''),
       v:o.valor}));
     const tOrc={t:'Orçado — '+n,i:dia?'Parcela diária do custo previsto (orçado da semana da obra ÷ dias dessa semana), por obra.':'Custo previsto da categoria dividido igualmente entre as semanas da obra (início → fim). Cada semana da obra é contada INTEIRA no período em que ela começa.',rows:poFechar(rOrc,c.orcado,'Outras obras'),tot:{l:'Total orçado',v:c.orcado},vazio:'Nenhuma obra tem orçamento semanal (datas + custo previsto) para esta categoria neste período.'};
     const tPrev={t:'Previsto — '+n,i:'Despesas programadas no Nibo com data prevista em '+per+' que ainda NÃO foram pagas (em aberto ou vencidas). Quando o lançamento é pago, ele sai do Previsto e passa a contar em Pago. Não é gasto realizado. Inclui obras sem orçamento semanal (marcadas com ⚠), como o quadro Mês.',rows:poRowsLanc(d.previsto,'prevista'),mais:d.previsto&&d.previsto.mais,tot:{l:'Total previsto (não pago)',v:c.previsto},vazio:'Nada previsto e ainda não pago neste período.'};

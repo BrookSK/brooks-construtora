@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Core\Controller;
 use App\Core\Auth;
+use App\Core\Database;
 use App\Services\NiboService;
 use App\Models\NiboSyncSnapshot;
 
@@ -82,6 +83,107 @@ class FinanceController extends Controller
     }
 
     /**
+     * Saldo por empresa: valor do Nibo (último snapshot) e ajuste manual, se houver.
+     * O ajuste NÃO altera o snapshot nem o Nibo; a tela o aplica sobre o saldo exibido.
+     */
+    public function saldoManual(): void
+    {
+        $out = [];
+        $manuais = [];
+        try {
+            foreach (Database::fetchAll("SELECT company, valor, nibo_valor_ref, updated_at FROM finance_saldo_manual") as $r) $manuais[$r['company']] = $r;
+        } catch (\Throwable $e) { self::log('saldoManual: ' . $e->getMessage()); }
+        foreach (NiboService::companies() as $key => $label) {
+            $row = NiboSyncSnapshot::latest($key);
+            $nibo = $row ? (float) (NiboSyncSnapshot::decodePayload($row)['totals']['balance'] ?? 0) : 0.0;
+            $m = $manuais[$key] ?? null;
+            $out[$key] = [
+                'label' => $label,
+                'nibo' => $nibo,
+                'manual' => $m ? ['valor' => (float) $m['valor'], 'nibo_ref' => $m['nibo_valor_ref'] !== null ? (float) $m['nibo_valor_ref'] : null, 'em' => $m['updated_at']] : null,
+            ];
+        }
+        $this->json(['ok' => true, 'companies' => $out]);
+    }
+
+    /** Salva (ou remove, com valor vazio) o saldo manual de UMA empresa. POST: company, valor. */
+    public function saldoSalvar(): void
+    {
+        if (!$this->isPost()) { $this->json(['ok' => false, 'error' => 'Método inválido.'], 400); return; }
+        $company = (string) $this->input('company', '');
+        if (!NiboService::isValidCompany($company)) { $this->json(['ok' => false, 'error' => 'Empresa inválida.'], 422); return; }
+        $raw = trim((string) $this->input('valor', ''));
+        try {
+            if ($raw === '') {
+                Database::query("DELETE FROM finance_saldo_manual WHERE company = ?", [$company]);
+                self::log("Saldo manual removido ({$company}) por " . (Auth::user()['id'] ?? '?'));
+                $this->json(['ok' => true, 'removido' => true]);
+                return;
+            }
+            if (!is_numeric($raw)) { $this->json(['ok' => false, 'error' => 'Valor inválido.'], 422); return; }
+            $valor = round((float) $raw, 2);
+            $row = NiboSyncSnapshot::latest($company);
+            $nibo = $row ? (float) (NiboSyncSnapshot::decodePayload($row)['totals']['balance'] ?? 0) : null;
+            Database::query(
+                "INSERT INTO finance_saldo_manual (company, valor, nibo_valor_ref, updated_by) VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE valor = VALUES(valor), nibo_valor_ref = VALUES(nibo_valor_ref), updated_by = VALUES(updated_by)",
+                [$company, $valor, $nibo, Auth::user()['id'] ?? null]
+            );
+            self::log("Saldo manual definido ({$company}): {$valor} (Nibo: " . ($nibo ?? 'n/d') . ") por " . (Auth::user()['id'] ?? '?'));
+            $this->json(['ok' => true, 'valor' => $valor]);
+        } catch (\Throwable $e) {
+            self::log('saldoSalvar erro: ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => 'Não foi possível salvar. A migration 059 foi executada?'], 500);
+        }
+    }
+
+    /**
+     * Carrega overrides + flags do banco e os mergeia nos lançamentos.
+     * Chamado por data() e consolidated() antes de retornar o payload.
+     * Não altera o snapshot — trabalha sobre uma cópia em memória.
+     */
+    private function applyInternalOverrides(array &$list, string $company): void
+    {
+        try {
+            $rows = Database::fetchAll(
+                "SELECT schedule_id, DATE_FORMAT(forecast_override,'%Y-%m-%d') AS forecast_override, note
+                 FROM finance_lancamento_overrides WHERE company=?",
+                [$company]
+            );
+            $overIdx = [];
+            foreach ($rows as $r) $overIdx[(string) $r['schedule_id']] = $r;
+            $flags = Database::fetchAll(
+                "SELECT schedule_id, created_by_name, created_at
+                 FROM finance_lancamento_flags WHERE company=? AND flag_type='approved' AND removed_at IS NULL",
+                [$company]
+            );
+            $flagIdx = [];
+            foreach ($flags as $f) $flagIdx[(string) $f['schedule_id']] = $f;
+            foreach ($list as &$x) {
+                $sid = (string) ($x['id'] ?? '');
+                if (isset($overIdx[$sid])) {
+                    $ov = $overIdx[$sid];
+                    $x['forecast_override'] = $ov['forecast_override'];
+                    $x['forecast_override_note'] = $ov['note'] ?? null;
+                    // Substitui forecast_date para cálculos/filtros na UI
+                    $x['forecast_date'] = $ov['forecast_override'];
+                    $x['date_changed'] = true;
+                }
+                if (isset($flagIdx[$sid])) {
+                    $x['_approved'] = true;
+                    $x['_approved_by'] = $flagIdx[$sid]['created_by_name'] ?? null;
+                    $x['_approved_at'] = $flagIdx[$sid]['created_at'] ?? null;
+                } else {
+                    $x['_approved'] = false;
+                }
+            }
+            unset($x);
+        } catch (\Throwable $e) {
+            self::log('applyInternalOverrides[' . $company . ']: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Retorna o último snapshot como JSON. Para 'completo', consolida as
      * empresas cadastradas em tempo de leitura.
      */
@@ -110,6 +212,8 @@ class FinanceController extends Controller
             return;
         }
         $payload = NiboSyncSnapshot::decodePayload($latest);
+        $this->applyInternalOverrides($payload['payables'], $company);
+        $this->applyInternalOverrides($payload['receivables'], $company);
         $this->json([
             'ok' => true,
             'has_data' => true,
@@ -142,7 +246,13 @@ class FinanceController extends Controller
             foreach (($p['receivables'] ?? []) as $x) { $x['company'] = $key; $x['company_label'] = $label; $receivables[] = $x; }
             foreach (($p['accounts'] ?? []) as $a) { $a['company'] = $key; $a['company_label'] = $label; $accounts[] = $a; }
             $balance += (float) ($p['totals']['balance'] ?? 0);
-
+            // Merge overrides específicos desta empresa nos lançamentos já tagueados com 'company'
+            $paySlice   = array_slice($payables, -count($p['payables'] ?? []) ?: 0);
+            $recSlice   = array_slice($receivables, -count($p['receivables'] ?? []) ?: 0);
+            $this->applyInternalOverrides($paySlice, $key);
+            $this->applyInternalOverrides($recSlice, $key);
+            array_splice($payables,   count($payables)   - count($paySlice),   count($paySlice),   $paySlice);
+            array_splice($receivables, count($receivables) - count($recSlice), count($recSlice), $recSlice);
             foreach (($p['filters']['costcenters'] ?? []) as $cc) { if (!empty($cc['id'])) $ccMap[$cc['id']] = $cc['name']; }
             foreach (($p['filters']['contacts'] ?? []) as $ct) { if (!empty($ct['id'])) $contactMap[$ct['id']] = $ct['name']; }
             if (!isset($catMap)) $catMap = [];
@@ -559,6 +669,198 @@ class FinanceController extends Controller
             // Rastreabilidade: informa se a fotografia histórica foi gravada (null + erro = falhou; o sync em si não é afetado)
             'painel_snapshot_id' => $painelSnapId, 'painel_snapshot_erro' => $painelSnapErro,
         ]);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // OVERRIDES INTERNOS (forecast_date, aprovação)
+    // Nunca alteram o snapshot nem o Nibo — somente leitura da integração.
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Retorna overrides + flags para a empresa/companies carregadas (GET: company). */
+    public function overridesList(): void
+    {
+        $company = $this->resolveCompany('completo');
+        try {
+            $companies = $company === 'completo' ? array_keys(NiboService::companies()) : [$company];
+            $ph = implode(',', array_fill(0, count($companies), '?'));
+            $overrides = Database::fetchAll(
+                "SELECT company, schedule_id, DATE_FORMAT(forecast_override,'%Y-%m-%d') AS forecast_override, note, created_by, created_at
+                 FROM finance_lancamento_overrides WHERE company IN ($ph)",
+                $companies
+            );
+            $flags = Database::fetchAll(
+                "SELECT company, schedule_id, flag_type, note, created_by_name, created_at
+                 FROM finance_lancamento_flags
+                 WHERE company IN ($ph) AND removed_at IS NULL",
+                $companies
+            );
+            $this->json(['ok' => true, 'overrides' => $overrides, 'flags' => $flags]);
+        } catch (\Throwable $e) {
+            self::log('overridesList: ' . $e->getMessage());
+            $this->json(['ok' => true, 'overrides' => [], 'flags' => [], 'error' => $e->getMessage()]);
+        }
+    }
+
+    /** Salva ou atualiza o override de forecast_date de um lançamento. POST: company, schedule_id, forecast_date, note. */
+    public function overrideSalvar(): void
+    {
+        if (!$this->isPost()) { $this->json(['ok' => false, 'error' => 'Método inválido.'], 400); return; }
+        $company     = (string) $this->input('company', '');
+        $scheduleId  = trim((string) $this->input('schedule_id', ''));
+        $rawDate     = trim((string) $this->input('forecast_date', ''));
+        $note        = trim((string) $this->input('note', ''));
+        if (!NiboService::isValidCompany($company) || !$scheduleId) {
+            $this->json(['ok' => false, 'error' => 'Dados incompletos.'], 422); return;
+        }
+        if ($rawDate && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate)) {
+            $this->json(['ok' => false, 'error' => 'Formato de data inválido (YYYY-MM-DD).'], 422); return;
+        }
+        $user = Auth::user();
+        $userId = $user['id'] ?? null;
+        $userName = $user['name'] ?? null;
+        try {
+            // Forecast anterior (para o log)
+            $prev = Database::fetch(
+                "SELECT DATE_FORMAT(forecast_override,'%Y-%m-%d') AS f FROM finance_lancamento_overrides WHERE company=? AND schedule_id=?",
+                [$company, $scheduleId]
+            );
+            $fromDate = $prev ? $prev['f'] : null;
+
+            if ($rawDate === '') {
+                // Remove o override
+                Database::query(
+                    "DELETE FROM finance_lancamento_overrides WHERE company=? AND schedule_id=?",
+                    [$company, $scheduleId]
+                );
+            } else {
+                Database::query(
+                    "INSERT INTO finance_lancamento_overrides (company, schedule_id, forecast_override, note, created_by)
+                     VALUES (?,?,?,?,?)
+                     ON DUPLICATE KEY UPDATE forecast_override=VALUES(forecast_override), note=VALUES(note), created_by=VALUES(created_by)",
+                    [$company, $scheduleId, $rawDate, $note ?: null, $userId]
+                );
+            }
+            // Grava no log de postergação
+            if ($rawDate !== '' && $rawDate !== $fromDate) {
+                Database::query(
+                    "INSERT INTO finance_postponement_log (company, schedule_id, from_date, to_date, origem, note, created_by, created_by_name)
+                     VALUES (?,?,?,?,'manual',?,?,?)",
+                    [$company, $scheduleId, $fromDate ?: null, $rawDate, $note ?: null, $userId, $userName]
+                );
+            }
+            $this->json(['ok' => true, 'removed' => $rawDate === '']);
+        } catch (\Throwable $e) {
+            self::log('overrideSalvar erro: ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => 'Não foi possível salvar. As migrations 061/062 foram executadas?'], 500);
+        }
+    }
+
+    /** Retorna o histórico completo de postergações de um lançamento (GET: company, schedule_id). */
+    public function overrideHistorico(): void
+    {
+        $company    = $this->resolveCompany('brooks');
+        $scheduleId = trim((string) $this->input('schedule_id', ''));
+        if (!$scheduleId) { $this->json(['ok' => false, 'error' => 'schedule_id obrigatório.'], 422); return; }
+        try {
+            $rows = Database::fetchAll(
+                "SELECT from_date, to_date, origem, note, created_by_name, created_at
+                 FROM finance_postponement_log
+                 WHERE company=? AND schedule_id=? ORDER BY created_at ASC",
+                [$company, $scheduleId]
+            );
+            $this->json(['ok' => true, 'historico' => $rows]);
+        } catch (\Throwable $e) {
+            $this->json(['ok' => true, 'historico' => [], 'error' => $e->getMessage()]);
+        }
+    }
+
+    /** Aprova ou remove aprovação de um lançamento. POST: company, schedule_id, action=approve|remove, note. */
+    public function flagSalvar(): void
+    {
+        if (!$this->isPost()) { $this->json(['ok' => false, 'error' => 'Método inválido.'], 400); return; }
+        $company    = (string) $this->input('company', '');
+        $scheduleId = trim((string) $this->input('schedule_id', ''));
+        $action     = (string) $this->input('action', 'approve');
+        $note       = trim((string) $this->input('note', ''));
+        if (!NiboService::isValidCompany($company) || !$scheduleId) {
+            $this->json(['ok' => false, 'error' => 'Dados incompletos.'], 422); return;
+        }
+        $user = Auth::user(); $userId = $user['id'] ?? null; $userName = $user['name'] ?? null;
+        try {
+            if ($action === 'remove') {
+                Database::query(
+                    "UPDATE finance_lancamento_flags SET removed_at=NOW(), removed_by=?, removed_by_name=?
+                     WHERE company=? AND schedule_id=? AND flag_type='approved' AND removed_at IS NULL",
+                    [$userId, $userName, $company, $scheduleId]
+                );
+            } else {
+                // Verifica se já existe ativa
+                $ex = Database::fetch(
+                    "SELECT id FROM finance_lancamento_flags WHERE company=? AND schedule_id=? AND flag_type='approved' AND removed_at IS NULL",
+                    [$company, $scheduleId]
+                );
+                if (!$ex) {
+                    Database::insert('finance_lancamento_flags', [
+                        'company' => $company, 'schedule_id' => $scheduleId, 'flag_type' => 'approved',
+                        'note' => $note ?: null, 'created_by' => $userId, 'created_by_name' => $userName,
+                    ]);
+                }
+            }
+            $this->json(['ok' => true]);
+        } catch (\Throwable $e) {
+            self::log('flagSalvar erro: ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => 'Não foi possível salvar. A migration 063 foi executada?'], 500);
+        }
+    }
+
+    /**
+     * Lista de alterações internas para o resumo da contabilidade.
+     * GET: company, de (YYYY-MM-DD), ate, apenas_nao_comunicados (0|1).
+     */
+    public function contabilidadeLista(): void
+    {
+        $company = $this->resolveCompany('completo');
+        $de     = (string) $this->input('de',   date('Y-m-01'));
+        $ate    = (string) $this->input('ate',   date('Y-m-t'));
+        $apenasNaoComun = (bool) $this->input('apenas_nao_comunicados', '0');
+        try {
+            $companies = $company === 'completo' ? array_keys(NiboService::companies()) : [$company];
+            $ph = implode(',', array_fill(0, count($companies), '?'));
+            $where = "company IN ($ph) AND created_at BETWEEN ? AND ?";
+            $params = array_merge($companies, [$de . ' 00:00:00', $ate . ' 23:59:59']);
+            if ($apenasNaoComun) { $where .= ' AND comunicado=0'; }
+            $log = Database::fetchAll(
+                "SELECT company, schedule_id, from_date, to_date, origem, note, created_by_name, created_at, comunicado
+                 FROM finance_postponement_log WHERE $where ORDER BY created_at ASC",
+                $params
+            );
+            $flagWhere = "company IN ($ph) AND created_at BETWEEN ? AND ?";
+            $flags = Database::fetchAll(
+                "SELECT company, schedule_id, flag_type, note, created_by_name, created_at, removed_at, removed_by_name
+                 FROM finance_lancamento_flags WHERE $flagWhere ORDER BY created_at ASC",
+                array_merge($companies, [$de . ' 00:00:00', $ate . ' 23:59:59'])
+            );
+            $this->json(['ok' => true, 'postergacoes' => $log, 'flags' => $flags]);
+        } catch (\Throwable $e) {
+            self::log('contabilidadeLista: ' . $e->getMessage());
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    /** Marca registros de postergação como comunicados. POST: ids (JSON array de int). */
+    public function contabilidadeMarcarComunicado(): void
+    {
+        if (!$this->isPost()) { $this->json(['ok' => false, 'error' => 'Método inválido.'], 400); return; }
+        $idsRaw = (string) $this->input('ids', '[]');
+        $ids = array_values(array_filter(array_map('intval', json_decode($idsRaw, true) ?: []), fn($v) => $v > 0));
+        if (!$ids) { $this->json(['ok' => true, 'n' => 0]); return; }
+        try {
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            Database::query("UPDATE finance_postponement_log SET comunicado=1, comunicado_em=NOW() WHERE id IN ($ph) AND comunicado=0", $ids);
+            $this->json(['ok' => true, 'n' => count($ids)]);
+        } catch (\Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 500);
+        }
     }
 
     /**

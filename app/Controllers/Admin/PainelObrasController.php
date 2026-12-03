@@ -277,7 +277,7 @@ class PainelObrasController extends Controller
                 if ($obras) {
                     $ids = array_map(fn($o) => (int) $o['id'], $obras);
                     $ph = implode(',', array_fill(0, count($ids), '?'));
-                    foreach (Database::fetchAll("SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto FROM painel_obras_custos_previstos WHERE obra_id IN ($ph)", $ids) as $c) {
+                    foreach (Database::fetchAll("SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto" . PrevisaoSemanalService::selColsJanela() . " FROM painel_obras_custos_previstos WHERE obra_id IN ($ph)", $ids) as $c) {
                         $custos[(int) $c['obra_id']][] = $c;
                     }
                 }
@@ -345,7 +345,7 @@ class PainelObrasController extends Controller
         try {
             $obra = $obraId ? PainelObra::find($obraId) : null;
             if (!$obra || $catId === '') { $this->json(['ok' => false, 'error' => 'Alerta não encontrado.'], 404); return; }
-            $custos = Database::fetchAll("SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto FROM painel_obras_custos_previstos WHERE obra_id = ?", [$obraId]);
+            $custos = Database::fetchAll("SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto" . PrevisaoSemanalService::selColsJanela() . " FROM painel_obras_custos_previstos WHERE obra_id = ?", [$obraId]);
             $lancs = PrevisaoSemanalService::carregarLancamentos($company, [$obra]);
             $this->json(PrevisaoSemanalService::detalheAlerta($obra, $custos, $lancs, $catId, date('Y-m-d')));
         } catch (\Throwable $e) {
@@ -440,7 +440,7 @@ class PainelObrasController extends Controller
                 $o['completude'] = $this->completude($o);
                 try {
                     $o['custos_previstos'] = Database::fetchAll(
-                        "SELECT categoria_nibo_id, categoria_nome, valor_previsto 
+                        "SELECT categoria_nibo_id, categoria_nome, valor_previsto" . PrevisaoSemanalService::selColsJanela() . " 
                          FROM painel_obras_custos_previstos 
                          WHERE obra_id = ?",
                         [$o['id']]
@@ -530,14 +530,18 @@ class PainelObrasController extends Controller
                     $categoriaMap[$cat['id']] = $cat['name'];
                 }
                 
+                $janelas = json_decode((string)$this->input('custos_semanas','{}'), true) ?: [];
+                $temJanela = PrevisaoSemanalService::selColsJanela() !== '';
                 foreach ($custos as $catNiboId => $valor) {
                     if ($valor > 0 && isset($categoriaMap[$catNiboId])) {
-                        Database::insert('painel_obras_custos_previstos', [
+                        $linha = [
                             'obra_id' => $id,
                             'categoria_nibo_id' => (string)$catNiboId,
                             'categoria_nome' => $categoriaMap[$catNiboId],
                             'valor_previsto' => (float)$valor,
-                        ]);
+                        ];
+                        if ($temJanela) { [$ji, $jf] = $this->janelaCusto($janelas, $catNiboId); $linha['semana_inicio'] = $ji; $linha['semana_fim'] = $jf; }
+                        Database::insert('painel_obras_custos_previstos', $linha);
                     }
                 }
             } catch (\Throwable $e) {
@@ -608,6 +612,8 @@ class PainelObrasController extends Controller
                 }
                 
                 // UPSERT: atualiza ou insere cada categoria
+                $janelas = json_decode((string)$this->input('custos_semanas','{}'), true) ?: [];
+                $temJanela = PrevisaoSemanalService::selColsJanela() !== '';
                 foreach ($custos as $catNiboId => $valor) {
                     $valorFloat = (float)$valor;
                     
@@ -625,19 +631,31 @@ class PainelObrasController extends Controller
                     if ($valorFloat > 0) {
                         // Se valor > 0, insere ou atualiza
                         if ($existe) {
-                            Database::query(
-                                "UPDATE painel_obras_custos_previstos 
-                                 SET valor_previsto = ?, categoria_nome = ?, updated_at = NOW()
-                                 WHERE id = ?",
-                                [$valorFloat, $categoriaMap[$catNiboId], $existe['id']]
-                            );
+                            [$ji, $jf] = $this->janelaCusto($janelas, $catNiboId);
+                            if ($temJanela) {
+                                Database::query(
+                                    "UPDATE painel_obras_custos_previstos 
+                                     SET valor_previsto = ?, categoria_nome = ?, semana_inicio = ?, semana_fim = ?, updated_at = NOW()
+                                     WHERE id = ?",
+                                    [$valorFloat, $categoriaMap[$catNiboId], $ji, $jf, $existe['id']]
+                                );
+                            } else {
+                                Database::query(
+                                    "UPDATE painel_obras_custos_previstos 
+                                     SET valor_previsto = ?, categoria_nome = ?, updated_at = NOW()
+                                     WHERE id = ?",
+                                    [$valorFloat, $categoriaMap[$catNiboId], $existe['id']]
+                                );
+                            }
                         } else {
-                            Database::insert('painel_obras_custos_previstos', [
+                            $linha = [
                                 'obra_id' => $id,
                                 'categoria_nibo_id' => (string)$catNiboId,
                                 'categoria_nome' => $categoriaMap[$catNiboId],
                                 'valor_previsto' => $valorFloat,
-                            ]);
+                            ];
+                            if ($temJanela) { [$ji, $jf] = $this->janelaCusto($janelas, $catNiboId); $linha['semana_inicio'] = $ji; $linha['semana_fim'] = $jf; }
+                            Database::insert('painel_obras_custos_previstos', $linha);
                         }
                     } else {
                         // Se valor = 0, remove o registro (se existir)
@@ -808,6 +826,17 @@ class PainelObrasController extends Controller
             error_log('[PainelObrasController] Erro ao registrar recebimento: ' . $e->getMessage());
             $this->json(['ok' => false, 'error' => 'Erro ao registrar recebimento'], 500);
         }
+    }
+
+    /** Janela de semanas enviada pelo formulário: {catId: [ini, fim]}. Retorna [ini|null, fim|null] válidos. */
+    private function janelaCusto(array $janelas, $catId): array
+    {
+        $j = $janelas[(string) $catId] ?? null;
+        if (!is_array($j)) return [null, null];
+        $i = (int) ($j[0] ?? 0); $f = (int) ($j[1] ?? 0);
+        if ($i < 1 && $f < 1) return [null, null];
+        $i = max(1, $i); if ($f < $i) $f = $i;
+        return [$i, $f];
     }
 
     public function obrasCategorias(): void

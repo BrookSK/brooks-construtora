@@ -34,12 +34,14 @@ class PainelSnapshotService
         if ($ids) {
             $ph = implode(',', array_fill(0, count($ids), '?'));
             foreach (Database::fetchAll(
-                "SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto
+                "SELECT obra_id, categoria_nibo_id, categoria_nome, valor_previsto" . PrevisaoSemanalService::selColsJanela() . "
                  FROM painel_obras_custos_previstos WHERE obra_id IN ($ph)", $ids) as $c) {
                 $custos[(int) $c['obra_id']][] = [
                     'categoria_nibo_id' => $c['categoria_nibo_id'],
                     'categoria_nome' => $c['categoria_nome'],
                     'valor_previsto' => $c['valor_previsto'],
+                    'semana_inicio' => $c['semana_inicio'] ?? null,
+                    'semana_fim' => $c['semana_fim'] ?? null,
                 ];
             }
             foreach (Database::fetchAll(

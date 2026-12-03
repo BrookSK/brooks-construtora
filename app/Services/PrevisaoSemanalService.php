@@ -55,6 +55,40 @@ class PrevisaoSemanalService
         return $out;
     }
 
+    /** ", semana_inicio, semana_fim" se a migration 060 já foi aplicada; senão "" (evita quebrar consultas). */
+    public static function selColsJanela(): string
+    {
+        static $c = null;
+        if ($c === null) {
+            try { $c = Database::fetch("SHOW COLUMNS FROM painel_obras_custos_previstos LIKE 'semana_inicio'") ? ', semana_inicio, semana_fim' : ''; }
+            catch (\Throwable $e) { $c = ''; }
+        }
+        return $c;
+    }
+    /** Janela [ini, fim] (1..total) em que o custo é orçado; padrão = todas as semanas da obra. */
+    public static function janelaSemanas(array $c, int $total): array
+    {
+        $i = (int) ($c['semana_inicio'] ?? 0);
+        $f = (int) ($c['semana_fim'] ?? 0);
+        if ($i < 1 && $f < 1) return [1, max(1, $total)];
+        $i = max(1, $i ?: 1);
+        $f = $f >= 1 ? $f : $total;
+        $f = min($f, $total);
+        $i = min($i, $f);
+        return [$i, $f];
+    }
+    /**
+     * Orçado de cada semana (centavos), com o valor dividido igualmente SÓ nas semanas da janela.
+     * Fora da janela o orçado é 0; o saldo acumulado segue passando para as semanas seguintes.
+     */
+    public static function orcamentoSemanal(array $c, int $total): array
+    {
+        $valor = (int) round(((float) ($c['valor_previsto'] ?? 0)) * 100);
+        [$i, $f] = self::janelaSemanas($c, $total);
+        $out = array_fill(0, $total, 0);
+        foreach (self::distribuir($valor, $f - $i + 1) as $k => $v) $out[$i - 1 + $k] = $v;
+        return $out;
+    }
     /** Semana (1..total) de uma data dentro da janela da obra; 0 se fora. */
     public static function semanaDe(string $ini, string $fim, int $total, string $data): int
     {
@@ -89,7 +123,7 @@ class PrevisaoSemanalService
             $valorCents = (int) round(((float) $c['valor_previsto']) * 100);
             if ($valorCents <= 0) continue;
             $catId = (string) $c['categoria_nibo_id'];
-            $orc = self::distribuir($valorCents, $total);
+            $orc = self::orcamentoSemanal($c, $total);
             $g = $ag['cats'][$catId] ?? ['prog' => [], 'aberto' => [], 'pago' => []];
 
             $pend = 0; // previsto não pago até a semana corrente
@@ -180,9 +214,8 @@ class PrevisaoSemanalService
         if ($total === 0) return ['ok' => false, 'error' => 'Obra sem datas de início/fim.'];
         $atual = self::semanaAtual($ini, $hoje, $total);
 
-        $valorC = 0; $nome = '';
-        foreach ($custos as $c) if ((string) $c['categoria_nibo_id'] === $catId) { $valorC = (int) round(((float) $c['valor_previsto']) * 100); $nome = (string) $c['categoria_nome']; }
-        $orc = self::distribuir($valorC, $total);
+        $nome = ''; $orc = array_fill(0, $total, 0);
+        foreach ($custos as $c) if ((string) $c['categoria_nibo_id'] === $catId) { $nome = (string) $c['categoria_nome']; $orc = self::orcamentoSemanal($c, $total); }
         $semanas = [];
         for ($n = 1; $n <= $total; $n++) {
             [$si, $sf] = self::periodoSemana($ini, $fim, $n);
@@ -303,7 +336,7 @@ class PrevisaoSemanalService
         if (!$obra) return;
 
         $custos = Database::fetchAll(
-            "SELECT categoria_nibo_id, categoria_nome, valor_previsto FROM painel_obras_custos_previstos
+            "SELECT categoria_nibo_id, categoria_nome, valor_previsto" . self::selColsJanela() . " FROM painel_obras_custos_previstos
              WHERE obra_id = ? AND valor_previsto > 0",
             [$obraId]
         );
@@ -343,7 +376,7 @@ class PrevisaoSemanalService
         self::recalcularObra($obraId);
 
         $custos = Database::fetchAll(
-            "SELECT categoria_nibo_id, categoria_nome, valor_previsto FROM painel_obras_custos_previstos
+            "SELECT categoria_nibo_id, categoria_nome, valor_previsto" . self::selColsJanela() . " FROM painel_obras_custos_previstos
              WHERE obra_id = ? AND valor_previsto > 0 ORDER BY categoria_nome",
             [$obraId]
         );
@@ -395,7 +428,9 @@ class PrevisaoSemanalService
                 'categoria_id' => $id,
                 'categoria' => $c['categoria_nome'],
                 'previsto_total' => (float) $c['valor_previsto'],
-                'orcado_semanal' => $total > 0 ? round(((float) $c['valor_previsto']) / $total, 2) : 0,
+                'janela' => $total > 0 ? self::janelaSemanas($c, $total) : [1, 1],
+                'janela_parcial' => $total > 0 && self::janelaSemanas($c, $total) !== [1, $total],
+                'orcado_semanal' => $total > 0 ? round(((float) $c['valor_previsto']) / max(1, self::janelaSemanas($c, $total)[1] - self::janelaSemanas($c, $total)[0] + 1), 2) : 0,
                 'saldo_atual' => $saldoAtual,
                 'alerta' => $alertas[$id] ?? null,
                 'semanas' => $semanas,
@@ -753,7 +788,7 @@ class PrevisaoSemanalService
                 $valorC = (int) round(((float) $c['valor_previsto']) * 100);
                 if ($valorC <= 0) continue;
                 $catId = (string) $c['categoria_nibo_id'];
-                $orc = self::distribuir($valorC, $total);
+                $orc = self::orcamentoSemanal($c, $total);
 
                 $semN = [];
                 if ($porSemana) {
@@ -787,7 +822,7 @@ class PrevisaoSemanalService
                 }
                 $out[$k] ??= $nova();
                 $out[$k]['orcado'] += $orcado / 100;
-                if ($orcado > 0) $out[$k]['det']['orcado'][] = ['cat_id' => $catId, 'obra' => (string) $o['codigo'], 'nome' => (string) $o['nome'], 'custo' => round($valorC / 100, 2), 'semanas' => $total, 'por_semana' => round($valorC / $total / 100, 2), 'sem_n' => $semN, 'valor' => round($orcado / 100, 2)];
+                if ($orcado > 0) $out[$k]['det']['orcado'][] = ['cat_id' => $catId, 'obra' => (string) $o['codigo'], 'nome' => (string) $o['nome'], 'custo' => round($valorC / 100, 2), 'semanas' => $total, 'janela' => self::janelaSemanas($c, $total), 'por_semana' => round($valorC / max(1, self::janelaSemanas($c, $total)[1] - self::janelaSemanas($c, $total)[0] + 1) / 100, 2), 'sem_n' => $semN, 'valor' => round($orcado / 100, 2)];
                 foreach ($linhas as $campo => $lista) foreach ($lista as $it) $out[$k]['det'][$campo][] = $it;
                 $out[$k]['previsto'] += $prev / 100;
                 $out[$k]['pago'] += $pago / 100;
