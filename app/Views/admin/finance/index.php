@@ -619,6 +619,7 @@
                             <div class="small text-uppercase text-primary fw-semibold">Data prevista de pagamento</div>
                             <input type="date" id="lancNovaData" class="form-control form-control-sm fw-bold mt-1">
                             <div class="small text-muted mt-1" id="lancDataInfo">Usada no saldo, fluxo e indicadores.</div>
+                            <div class="small mt-1" id="lancDataAviso"></div>
                         </div>
                     </div>
                 </div>
@@ -629,6 +630,7 @@
                     <button class="btn btn-sm btn-outline-secondary d-none" id="lancVoltarNibo"><i class="bi bi-arrow-counterclockwise"></i> Voltar à previsão do Nibo</button>
                     <span class="ms-auto" id="lancAprov"></span>
                 </div>
+                <div id="lancResultado" class="mb-2"></div>
                 <div class="small text-muted mb-3"><i class="bi bi-shield-lock"></i> Alteração interna do painel: o Nibo não é modificado (integração somente leitura).</div>
                 <table class="table table-sm mb-3"><tbody id="lancDados"></tbody></table>
                 <h6 class="fw-semibold"><i class="bi bi-clock-history"></i> Histórico de alterações da data prevista</h6>
@@ -760,7 +762,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
     function dateLabel(s) {
         const d = parseDate(s);
         if (!d) return '—';
-        return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) + ' <span class="text-muted small">' + WEEKDAYS[d.getDay()] + '</span>';
+        return d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' }) + ' <span class="text-muted small">' + WEEKDAYS[d.getDay()] + '</span>';
     }
 
     // ── Janela de datas do período selecionado (barra única) ──────────
@@ -1304,6 +1306,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         el('lancPrevNibo').textContent = fmtD(r.forecast_nibo || (r.forecast_override ? null : r.forecast_date) || r.due_date);
         el('lancNovaData').value = String(payDateStr(r)).slice(0,10);
         el('lancMotivo').value = '';
+        lancAvisoData(el('lancNovaData').value);
         el('lancDataInfo').innerHTML = r.forecast_override
             ? 'Ajustada no painel' + (r.forecast_override_at ? ' em ' + esc(new Date(String(r.forecast_override_at).replace(' ','T')).toLocaleString('pt-BR')) : '') + (r.forecast_override_note ? '<br>Motivo: ' + esc(r.forecast_override_note) : '')
             : 'Usada no saldo, fluxo e indicadores.';
@@ -1317,9 +1320,22 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
           + '<tr><th class="text-muted fw-normal">Categoria</th><td>' + esc(r.category || '—') + '</td></tr>'
           + '<tr><th class="text-muted fw-normal">Situação</th><td>' + statusBadge(r.status) + '</td></tr>';
         el('lancHist').innerHTML = 'Carregando…';
+        el('lancResultado').innerHTML = '';
         lancModal.show();
         lancCarregarHist();
     };
+    // Explica onde a data escolhida vai aparecer (ano, dia da semana e se está dentro do período filtrado)
+    function lancAvisoData(v) {
+        const box = el('lancDataAviso'); if (!box) return;
+        const d = parseDate(v); if (!d) { box.innerHTML = ''; return; }
+        const hoje = new Date(); hoje.setHours(0,0,0,0);
+        const { start, end } = periodRange();
+        const txtD = d.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+        let h = '<span class="fw-semibold">' + esc(txtD) + '</span>';
+        if (d < hoje) h += '<br><span class="text-danger"><i class="bi bi-exclamation-triangle"></i> Data no passado (' + Math.round((hoje - d) / 86400000) + ' dias atrás). Confira o ano.</span>';
+        if (d < start || d > end) h += '<br><span class="text-warning-emphasis"><i class="bi bi-funnel"></i> Fora do período do filtro (' + start.toLocaleDateString('pt-BR') + ' a ' + end.toLocaleDateString('pt-BR') + '): o lançamento não aparecerá no fluxo até você ajustar o Período.</span>';
+        box.innerHTML = h;
+    }
     async function lancCarregarHist() {
         const { r, co, id } = lancAtual;
         let db = [];
@@ -1340,6 +1356,14 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         clearCache(co); clearCache('completo');
         await loadData(true);
         lancAbrir(co, id);   // reabre com os dados recalculados
+        if (data) {
+            const d = parseDate(data), { start, end } = periodRange();
+            const dentro = d && d >= start && d <= end;
+            el('lancResultado').innerHTML = '<div class="alert ' + (dentro ? 'alert-success' : 'alert-warning') + ' py-2 small mb-0"><i class="bi bi-check2-circle"></i> Data salva: <strong>' + esc(fmtD(data)) + '</strong>. '
+                + (dentro ? 'O lançamento agora aparece nessa data no fluxo de caixa e nos totais.' : 'Essa data está <strong>fora do período do filtro</strong> (' + start.toLocaleDateString('pt-BR') + ' a ' + end.toLocaleDateString('pt-BR') + '), por isso o lançamento sai do fluxo exibido. Ajuste o Período para vê-lo.') + '</div>';
+        } else {
+            el('lancResultado').innerHTML = '<div class="alert alert-info py-2 small mb-0">Ajuste removido: voltou à previsão do Nibo.</div>';
+        }
         return true;
     }
     window.lancAprovar = async function (aprovar) {
@@ -1692,14 +1716,15 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             let next, key, label, plain;
             if (grouping==='day') {
                 key = toKey(cur);
-                plain = cur.getDate()+'/'+(cur.getMonth()+1);
+                const yy = String(cur.getFullYear()).slice(2);
+                plain = cur.getDate()+'/'+(cur.getMonth()+1)+'/'+yy;
                 label = plain + '<br><span class="small opacity-75">'+WEEKDAYS[cur.getDay()]+'</span>';
                 next = new Date(cur); next.setDate(next.getDate()+1);
             } else if (grouping==='week') {
                 const we = new Date(cur); we.setDate(we.getDate()+6);
                 key = toKey(cur);
-                plain = cur.getDate()+'/'+(cur.getMonth()+1)+' a '+we.getDate()+'/'+(we.getMonth()+1);
-                label = cur.getDate()+'/'+(cur.getMonth()+1)+'<br><span class="small opacity-75">a '+we.getDate()+'/'+(we.getMonth()+1)+'</span>';
+                plain = cur.getDate()+'/'+(cur.getMonth()+1)+'/'+String(cur.getFullYear()).slice(2)+' a '+we.getDate()+'/'+(we.getMonth()+1)+'/'+String(we.getFullYear()).slice(2);
+                label = cur.getDate()+'/'+(cur.getMonth()+1)+'/'+String(cur.getFullYear()).slice(2)+'<br><span class="small opacity-75">a '+we.getDate()+'/'+(we.getMonth()+1)+'/'+String(we.getFullYear()).slice(2)+'</span>';
                 next = new Date(cur); next.setDate(next.getDate()+7);
             } else {
                 key = cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
@@ -2274,6 +2299,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
             ev.preventDefault();
             lancAbrir(tr.dataset.lco, tr.dataset.lid);
         });
+        el('lancNovaData').addEventListener('input', function () { lancAvisoData(this.value); });
         el('lancSalvar').addEventListener('click', async function () {
             const v = el('lancNovaData').value;
             if (!v) { showError('Informe a data prevista de pagamento.'); return; }
