@@ -1456,7 +1456,7 @@ tr.row-approved:hover > td { background-color:#dcfce7 !important; }
         el('cardLeft').setAttribute('data-fin-tip', 'Saldo + Receber − Pagar\n= ' + fmtMoneyFull(bal) + ' + ' + fmtMoneyFull(toReceive) + ' − ' + fmtMoneyFull(toPay) + '\n= ' + fmtMoneyFull(left));
     }
 
-
+    function renderDrill(search) {
         let rows = drillItems;
         if (search) {
             const q = search.toLowerCase();

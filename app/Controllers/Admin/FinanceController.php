@@ -212,6 +212,8 @@ class FinanceController extends Controller
             return;
         }
         $payload = NiboSyncSnapshot::decodePayload($latest);
+        $payload['payables'] = $payload['payables'] ?? [];
+        $payload['receivables'] = $payload['receivables'] ?? [];
         $this->applyInternalOverrides($payload['payables'], $company);
         $this->applyInternalOverrides($payload['receivables'], $company);
         $this->json([
@@ -242,17 +244,16 @@ class FinanceController extends Controller
             $p = NiboSyncSnapshot::decodePayload($row);
             $label = NiboService::companies()[$key];
 
-            foreach (($p['payables'] ?? []) as $x) { $x['company'] = $key; $x['company_label'] = $label; $payables[] = $x; }
-            foreach (($p['receivables'] ?? []) as $x) { $x['company'] = $key; $x['company_label'] = $label; $receivables[] = $x; }
+            // Overrides/aprovações internos desta empresa são aplicados ANTES de marcar a empresa (cópia em memória)
+            $pp = $p['payables'] ?? [];
+            $rr = $p['receivables'] ?? [];
+            $this->applyInternalOverrides($pp, $key);
+            $this->applyInternalOverrides($rr, $key);
+            foreach ($pp as $x) { $x['company'] = $key; $x['company_label'] = $label; $payables[] = $x; }
+            foreach ($rr as $x) { $x['company'] = $key; $x['company_label'] = $label; $receivables[] = $x; }
             foreach (($p['accounts'] ?? []) as $a) { $a['company'] = $key; $a['company_label'] = $label; $accounts[] = $a; }
             $balance += (float) ($p['totals']['balance'] ?? 0);
-            // Merge overrides específicos desta empresa nos lançamentos já tagueados com 'company'
-            $paySlice   = array_slice($payables, -count($p['payables'] ?? []) ?: 0);
-            $recSlice   = array_slice($receivables, -count($p['receivables'] ?? []) ?: 0);
-            $this->applyInternalOverrides($paySlice, $key);
-            $this->applyInternalOverrides($recSlice, $key);
-            array_splice($payables,   count($payables)   - count($paySlice),   count($paySlice),   $paySlice);
-            array_splice($receivables, count($receivables) - count($recSlice), count($recSlice), $recSlice);
+
             foreach (($p['filters']['costcenters'] ?? []) as $cc) { if (!empty($cc['id'])) $ccMap[$cc['id']] = $cc['name']; }
             foreach (($p['filters']['contacts'] ?? []) as $ct) { if (!empty($ct['id'])) $contactMap[$ct['id']] = $ct['name']; }
             if (!isset($catMap)) $catMap = [];
